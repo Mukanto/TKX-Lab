@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 import numpy as np
-from motor import HISTORY, batch, events, read, repair, replay, run, schedule, sign
-from kayit import audit
+from engine import HISTORY, batch, events, read, repair, replay, run, schedule, sign
+from ledger import audit
 from tkx import ROOT, evidence_html
 
 
@@ -127,8 +127,8 @@ class RepairTests(unittest.TestCase):
 
 class LedgerTests(unittest.TestCase):
     def setUp(self):
-        self.pred=(ROOT/'ornek/tahmin.csv').read_text(encoding='utf-8')
-        self.truth=(ROOT/'ornek/gercek.csv').read_text(encoding='utf-8')
+        self.pred=(ROOT/'examples/forecasts.csv').read_text(encoding='utf-8')
+        self.truth=(ROOT/'examples/outcomes.csv').read_text(encoding='utf-8')
 
     def calc(self,p=None,t=None):
         with tempfile.TemporaryDirectory() as tmp:
@@ -145,10 +145,10 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(self.calc(t=self.truth.rsplit('\n',2)[0])['history'],hist[:-1])
 
     def test_missing(self):
-        self.assertEqual(self.calc(t=self.truth.splitlines()[0])['history'][-1]['status'],'BEKLE')
+        self.assertEqual(self.calc(t=self.truth.splitlines()[0])['history'][-1]['status'],'PENDING')
 
     def test_leakage_and_unknown(self):
-        for token,expected in [('10:30Z','İHLAL'),('','DOĞRULANAMADI')]:
+        for token,expected in [('10:30Z','VIOLATION'),('','UNVERIFIED')]:
             d=self.calc(p=self.pred.replace('2026-06-01T09:50Z',('2026-06-01T'+token) if token else ''))
             self.assertEqual(d['history'][-1]['status'],expected)
             self.assertIsNone(d['history'][-1]['preferred'])

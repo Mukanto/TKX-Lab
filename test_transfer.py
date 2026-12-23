@@ -1,11 +1,11 @@
 import unittest
 import numpy as np
 
-from aktarim import errors, evaluate, freeze, score, windows
-from aktarim_rapor import report
-from karar import decide
-from motor import replay
-from pencere import command
+from transfer import errors, evaluate, freeze, score, windows
+from transfer_report import report
+from decision import decide
+from engine import replay
+from desktop import command
 
 
 class Transfer(unittest.TestCase):
@@ -85,8 +85,8 @@ class Transfer(unittest.TestCase):
 
     def test_launcher(self):
         self.assertEqual(command("forward",lambda _:"x.csv",lambda:31),
-                         (["--veri","x.csv","--aktarim","--gun","31"],"Aktarim"))
-        self.assertEqual(command("forward_demo",None,None),(["--aktarim"],"Aktarim"))
+                         (["--data","x.csv","--transfer","--days","31"],"Transfer"))
+        self.assertEqual(command("forward_demo",None,None),(["--transfer"],"Transfer"))
 
 
 class Criterion(unittest.TestCase):

@@ -1,7 +1,11 @@
+import json
 import unittest
+
+from verify_study import REFERENCE, compare
 import numpy as np
 
 from evidence import evidence
+from source_report import source_report
 from sources import (direct_losses, evaluate, fit_links, forecasts, match,
                      peer_test, plan, relative)
 from transfer import windows
@@ -97,3 +101,57 @@ class SourceChecks(unittest.TestCase):
             evidence([np.nan],"peer")
         with self.assertRaises(ValueError):
             evaluate(self.stamps,self.names[:1],self.x[:,:1])
+
+    def test_unrestricted_keeps_targets_and_blocks_self_on_ties(self):
+        data = np.ones_like(self.x)
+        fixed = peer_test(data, self.train, self.test, [2])
+        pool = peer_test(data, self.train, self.test, [2], unrestricted=True)
+        self.assertEqual([e["target"] for e in fixed["edges"]], [e["target"] for e in pool["edges"]])
+        for edge in pool["edges"]:
+            self.assertEqual(edge["source"], 1 if edge["target"] == 0 else 0)
+        self.assertEqual(pool["distinct_sources"], 2)
+        self.assertEqual(pool["contrast"], 0)
+
+    def test_unrestricted_finds_predictive_source_outside_shortlist(self):
+        self.x[24:, 2] = self.x[:-24, 1]
+        pool = peer_test(self.x[:, :3], self.train, self.test, [0], unrestricted=True)
+        edge = next(e for e in pool["edges"] if e["target"] == 2)
+        self.assertEqual(edge["source"], 1)
+        self.assertGreater(min(edge["incremental"], edge["versus_own"]), .95)
+
+    def test_savings_keep_all_targets_in_denominator(self):
+        fold = evaluate(self.stamps, self.names, self.x)["folds"][0]
+        late, timely = direct_losses(self.x, self.test)
+        for key, saved in fold["direct"]["fleet_mae_savings"].items():
+            selected = fold["selection"][key]
+            self.assertAlmostEqual(saved, sum(late[i]-timely[i] for i in selected)/len(self.names))
+
+    def test_source_report_escapes_input_and_marks_short_run(self):
+        names = ["<script>" + i for i in self.names]
+        result = evaluate(self.stamps, names, self.x)
+        html = source_report(dict(result, file="<script>.csv", sha256="0"*64))
+        self.assertNotIn("<script>", html)
+        self.assertIn("&lt;script&gt;.csv", html)
+        self.assertIn("&lt;script&gt;S", html)
+        self.assertIn("Insufficient folds", html)
+        self.assertIn("exploratory", html)
+
+class PublishedStudy(unittest.TestCase):
+    def test_reference_decisions(self):
+        refs = json.loads(REFERENCE.read_text(encoding="utf-8"))
+        for key, count in (("ECL", 10), ("ETTh2", 6)):
+            ref = refs[key]
+            self.assertEqual(len(ref["folds"]), count)
+            scores = [f["scores"] for f in ref["folds"]]
+            selected = [s["selected"] for s in scores]
+            margin = [s["selected"] - max(s["raw"], s["volume"]) for s in scores]
+            self.assertEqual(evidence(margin, "direct", selected)["passed"], ref["passed"]["direct"])
+            for mode in ("peer", "pool"):
+                margins = [min(f[mode]["incremental"], f[mode]["versus_own"]) for f in ref["folds"]]
+                self.assertEqual(evidence(margins, "peer")["passed"], ref["passed"][mode])
+
+    def test_reproduction_detects_drift(self):
+        compare({"a": [1.0]}, {"a": [1.0 + 1e-10]})
+        for other in ({"a": [1.01]}, {"a": [float("nan")]}, {"a": []}, {"b": [1.0]}):
+            with self.assertRaises(ValueError):
+                compare({"a": [1.0]}, other)

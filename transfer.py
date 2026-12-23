@@ -1,10 +1,10 @@
-"""K02. Sabit kanal bütçesini geçmişe göre seçip sonraki dönemde sına."""
+"""K02. Select a fixed budget of channels and measure their future benefit."""
 from __future__ import annotations
 
 import numpy as np
 
-from motor import HISTORY, VERSION, digest, read, repair, schedule, sign
-from karar import SEED, decide
+from engine import HISTORY, VERSION, digest, read, repair, schedule, sign
+from decision import SEED, decide
 
 LAGS = (12, 24, 48)
 GAP = 4
@@ -13,20 +13,20 @@ GAP = 4
 def windows(stamps, days):
     """Return pairs of UTC midnight row indices; test periods never overlap."""
     if days < 1:
-        raise ValueError("Pencere en az bir gün olmalı.")
+        raise ValueError("Windows must span at least one day.")
     end = int(schedule(stamps, 1)[0]) + 24
     size = days * 24
     first_allowed = HISTORY + GAP * 24 + 2 * size
     if first_allowed > end:
-        raise ValueError(f"En az {28 + GAP + 2 * days} tam gün gerekli.")
+        raise ValueError(f"Need at least {28 + GAP + 2 * days} complete days.")
     return [(stop - 2 * size - GAP * 24, stop - size)
             for stop in reversed(range(end, first_allowed - 1, -size))]
 
 
 def errors(values, start, days, lag):
-    """Equivalent to motor.replay for complete data and constant lag below a week."""
+    """Equivalent to engine.replay for complete data and constant lag below a week."""
     if lag not in (0, *LAGS) or start < HISTORY or start + days * 24 > len(values):
-        raise ValueError("Pencere veya gecikme desteklenen sınırların dışında.")
+        raise ValueError("Unsupported window or latency.")
     rows = start + np.arange(days * 24)
     obs = values[rows]
     # At issue S-1, only rows <= S-1-lag are known. Same-hour fallback.
@@ -43,7 +43,7 @@ def top(x, count):
 def freeze(volume, past, delayed, budget):
     """Only pre-cutoff arrays may enter this function."""
     if not 1 <= budget <= len(past):
-        raise ValueError("Bütçe kanal sayısıyla uyumsuz.")
+        raise ValueError("Budget outside the channel count.")
     return dict(chosen=top(delayed - past, budget), volume=top(volume, budget),
                 original=repair(past, delayed))
 

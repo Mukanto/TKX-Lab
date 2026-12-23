@@ -1,34 +1,41 @@
-# TKX-Lab 0.2.0
+# TKX-Lab 0.3.0
 
-Bir tahminin üretildiği anda hangi ölçümlere erişilebildiğini sınar. İki yöntemin tercih sırası değişirse, ilk tercihi geri getirmek için en az kaç kanalı zamanında almak gerektiğini hesaplar.
+Which data feeds are worth getting sooner? TKX-Lab replays hourly forecasts with delayed readings, ranks channels using past data and tests those choices on later periods. Reports run locally and include the underlying numbers in JSON.
 
-[Deney sonuçları](docs/sonuclar.md) · [Sınama protokolü](docs/K02-protokol.md) · [Truth_Gate kontrolleri](docs/truth-gate.md)
+[Study results](docs/findings.md) · [Source evaluation design](docs/K04-K05-design.md) · [Exploratory follow-up](docs/K06-design.md) · [Optional Truth_Gate checks](docs/truth-gate.md)
 
-## Kurulum ve ilk deneme
+## Quick start
 
-Python 3.11 veya üstüyle, tercihen bir sanal ortamda çalıştır.
+Use Python 3.11 or later in a virtual environment.
 
 ```sh
 git clone https://github.com/Mukanto/TKX-Lab.git
 cd TKX-Lab
-python -m pip install -r gereksinimler.txt
-python tkx.py --sentetik
-python tkx.py --sentetik --aktarim
+python -m pip install -r requirements.txt
+python tkx.py --synthetic --sources
 ```
 
-Tarayıcıda `raporlar/Denetim.html` ve `raporlar/Aktarim.html` dosyalarını aç. İlkinde bir gecikme seçip zamanında ulaşan kanalları değiştir. İkincisinde geçmiş veriden seçilen kanalların sonraki dönemlerdeki etkisine bak. Girdi verisini paylaşmadan çevrimdışı çalışabilirsin.
+Open `reports/Sources.html`. Expand the source pairs to see which relationships recur and how often a timely reading beats both controls. The synthetic example demonstrates the workflow. Published results use separate historical datasets.
 
-Windows'ta **Baslat.cmd** ile de çalıştırabilirsin. Pencereden yapılan her analiz ayrı tarihli klasöre kaydedilir.
+On Windows, **Start.cmd** opens the Tk desktop launcher. Each desktop run gets a timestamped folder. The CLI replaces reports for the same mode and destination. Choose a different directory with `--output` to keep runs separate. Version 0.3 changes the command names, launcher, output names and some JSON fields to English. Update scripts written for 0.2 before upgrading.
 
-## Geçmişteki seçim gelecek dönemde işe yarıyor mu?
+## Choose the question
 
-`python tkx.py --aktarim --veri olcum.csv --gun 90` geçmiş 90 günden kanal seçer. Dört gün bekledikten sonra izleyen 90 günde aynı listeyi sınar. Sondan başlayarak uygun tüm tam dönemler kullanılır. Bir dönem için en az 212 günlük veri gerekir. Bu kip 12, 24 ve 48 saat sabit gecikmelerde günlük ve haftalık yöntemleri karşılaştırır.
+| Command after `python tkx.py` | Report | Question |
+|---|---|---|
+| `--data panel.csv --sources` | Sources | Where does timely access improve a channel's own forecast relative to its errors? Can the same reading help other targets? |
+| `--data panel.csv --transfer` | Transfer | Which sources save the most raw MAE across all channels under 12, 24 and 48 hours of delay? |
+| `--data panel.csv --days 30` | Custom | Does simulated delay reverse the preferred method? Which smallest set restores it? |
+| `--data panel.csv --delay delays.csv` | Custom | How do the four built-in methods perform under supplied arrival delays? |
+| `--forecasts examples/forecasts.csv --outcomes examples/outcomes.csv` | Decision | How would late observations and corrections change the ranking of two external models? |
 
-ECL deneyinde aynı sayaç 10 dönemin tamamında en fazla katkıyı sağladı. Geçmişte en yüksek tüketime sahip kanalı seçmek de aynı sonucu verdi. Bu nedenle rapor basit tüketim kuralını, beklenen rastgele seçimi ve en büyük kanal çıkarıldığında sonucu ayrıca gösterir. ECL dağıtıma dahil değildir.
+Use `--synthetic` in place of `--data panel.csv` for built-in simulations. The basic demo writes `Audit.html`. Without an explicit dataset the basic audit looks for both ECL.csv and ETTh2.csv in `../psc/data/`. The two historical selection modes look for ECL.csv there. Missing defaults trigger a labeled synthetic example.
 
-## Kendi verin
+**Separate the objectives.** On ECL, ranking by relative improvement beat both simple controls in all ten historical test periods on that metric. Ranking by raw savings saved substantially more total error. Neither tested cross-channel policy reliably beat both of its controls. All delays were simulated. No field intervention follows from these observations.
 
-**Ölçüm deneyi.** UTF-8, virgülle ayrılmış CSV. Başlıkta date ve farklı kanal adları. Satırlar saat başında, düzenli, eksiksiz, sayısal olmalı. Saat dilimi belirtilmezse UTC kabul edilir. Testin ilk gününden önce 28 günlük geçmiş gerekir. Son eksik gün dışarıda kalır. Ölçüm saatinin o değerin oluştuğu anı temsil etmesi gerekir. Saat başı etiketiyle bir sonraki saatin toplamını veren dosyalarda önce etiketi dönem sonuna taşı.
+### Hourly CSV
+
+Supply consecutive full hours in ascending order, UTF-8, comma-separated, unique column names, finite numeric values and no gaps. Timestamps without offsets are interpreted as UTC. Use the end of the measurement interval if a row aggregates an hour. The timestamp should represent when the value first exists.
 
 ```csv
 date,S1,S2
@@ -36,32 +43,27 @@ date,S1,S2
 2026-01-01T01:00:00Z,8.4,19
 ```
 
-İsteğe bağlı gecikme dosyası aynı tarihler ve aynı sütunları içerir. Hücreye ölçümün kaç saat sonra ulaştığını yaz. Örneğin 0,5 saat için CSV içinde `0.5` kullan. Ulaşılamayan ölçümler ileriye bakılarak doldurulmaz. Boş veya negatif gecikme kabul edilmez. Bu kip yerleşik dört yöntemi yeniden hesaplar.
+The audit needs 28 days of history before the requested complete days. It drops an incomplete final UTC day. An optional delay CSV must match the same dates and columns. Provide nonnegative hours in each cell, including fractions such as `0.5`. The minimum repair set assumes independent forecasts and equal cost per channel.
 
-**Dış model denetimi.** [Tahmin](ornek/tahmin.csv) ve [gerçekleşme](ornek/gercek.csv) örneklerini kullan. Zamanlarda Z veya UTC farkı zorunludur. Her seri, hedef ve tahmin anı için iki yöntem de bulunmalıdır. inputs_available_at, kullanılan son girdinin erişim anıdır. Girdinin tahminden sonra ulaşması veya tahminin hedef saatine yetişmemesi ihlal sayılır. Bu zaman bilinmiyorsa karar doğrulanamaz. Eğitim geçmişinin doğruluğu dosyalardan çıkarsanamaz.
+Both historical selection modes need two windows of `--days` days each, four days between them and 28 days of history. At the default 90 days that means at least 212 days for one fold. The test windows are disjoint. A previous test may later become history. The source study needs at least two channels and uses one expedited channel below ten channels, five otherwise. The published rules use 90-day windows. Changing the duration creates a separate experiment.
 
-Her ölçüm ve düzeltmeyi ayrı gerçekleşme satırında, gerçek geliş saatiyle tut. Eski satırı silme. Gerçekleşmeyen hedefler bekler. Tam kapsam sağlanınca düşük MAE'li yöntem gösterilir. Aynı anda gelen düzeltmeler birlikte işlenir. Her çalıştırma iki girdi dosyasından geçmişi yeniden oluşturur. Harici modelin başka bir veri gecikmesi altında ne tahmin edeceği bu iki dosyadan bilinemez.
+### External models
 
-## Komut satırı
+Match the [forecast](examples/forecasts.csv) and [outcome](examples/outcomes.csv) schemas. Use explicit UTC offsets or Z. Supply both models for each series, issue time and target. A forecast must precede its target. The declared latest input availability must be known and no later than issue. The audit cannot inspect training data or infer forecasts under alternative delays.
 
-TKX-Lab klasöründe çalıştır. Bu makinede Python 3.14.2, NumPy 2.4.1, pandas 2.3.3 ve Tk 8.6 mevcut. Temiz ortam için Python 3.11+ ve [bağımlılıklar](gereksinimler.txt) gerekli. Tk yalnızca pencere, Node.js yalnızca arayüz mantığı testi için kullanılıyor.
+Keep each revision as a new outcome row with its actual arrival time. The audit reconstructs the history, groups simultaneous events and waits for complete coverage before choosing by MAE. Reports can contain channel names, errors and observed values. Review them before sharing.
 
-```powershell
-python -B tkx.py
-python -B tkx.py --veri olcum.csv --gun 30 --cikti raporlar/ay1
-python -B tkx.py --veri olcum.csv --gecikme gecikme.csv --gun 30 --cikti raporlar/ay2
-python -B tkx.py --tahmin ornek/tahmin.csv --gercek ornek/gercek.csv --cikti raporlar/ornek
-python -B -m unittest -v
-node test_rapor.cjs
+## Verification
+
+```sh
+python -m unittest
+python tkx.py --synthetic
+node test_report.cjs
 ```
 
-Parametresiz çalıştırma yan dizindeki psc/data altında ECL.csv ve ETTh2.csv varsa bunları, yoksa sentetik veriyi kullanır. Komut satırında aynı çıktı dizini ve kip seçilirse üretilen raporlar yenilenir. Ayrı koşular için --cikti ile farklı klasör seç. Raporların içinde kanal adları, ölçüm hataları ve dış denetimde gerçek değerler bulunabilir. Paylaşmadan önce içeriğini incele.
-
-## Sınırlar
-
-Gecikme deneyi ham birimde ortalama mutlak hata kullanır. Kanal ölçekleri ve farklı birimler sonucu etkileyebilir. Bu maliyet ve risk modeli değildir. En düşük hata ile operasyonel olarak en uygun model her zaman aynı olmayabilir. Eşit maliyetli, bağımsız kanallar için en az kanal hesabı geçerlidir. Ortak parametreli veya kanallar arası tahmin yapan bir modele doğrudan uygulanamaz. Sonuçlar pilot inceleme amaçlıdır.
+Node.js runs offline logic checks for the interactive audit. GitHub Actions also exercises all report modes. For byte-identical historical inputs, run `python verify_study.py ECL.csv ETTh2.csv` to recompute the [published summaries](docs/reference.json). Data files are excluded. See [reproduction notes](docs/findings.md#reproduction).
 
 ## Contributors
 
-- [Mukanto](https://github.com/Mukanto) — proje sahibi, araştırma yönü ve önceki çalışmalar.
-- OpenAI Codex — yapay zekâ destekli geliştirme, deney tasarımı, uygulama, yazılım testleri ve belgeleme.
+- [Mukanto](https://github.com/Mukanto) — project owner, research direction and original work.
+- OpenAI Codex — AI-assisted experiment design, implementation, testing and documentation.

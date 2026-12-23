@@ -1,4 +1,4 @@
-"""Zaman damgalı, saatlik ölçümlerde aynı hedeflere karşı iki saati sınar."""
+"""Replay hourly forecasts using observed and delayed measurement availability."""
 from __future__ import annotations
 
 import csv
@@ -11,8 +11,8 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-VERSION = "0.2.0"
-LABELS = ["Son değer", "Günlük", "Haftalık", "Haftalık medyan"]
+VERSION = "0.3.0"
+LABELS = ["Last value", "Daily", "Weekly", "Weekly median"]
 DELAYS = (0, 1, 3, 6, 12, 24, 48)
 HISTORY = 28 * 24
 EPS = 1e-10
@@ -26,29 +26,29 @@ def read(path):
     with open(path, encoding="utf-8-sig", newline="") as fh:
         header = next(csv.reader(fh), [])
     if len(header) < 2 or header[0] != "date" or len(set(header)) != len(header):
-        raise ValueError("İlk sütun date olmalı ve tüm sütun adları benzersiz olmalı.")
+        raise ValueError("The first column must be date and all column names must be unique.")
     if any(not n.strip() or n.strip() != n for n in header):
-        raise ValueError("Sütun adı boş olamaz veya boşlukla başlayıp bitemez.")
+        raise ValueError("Column names must be nonempty with no surrounding whitespace.")
     frame = pd.read_csv(path, dtype={"date": str}, encoding="utf-8-sig")
     if not isinstance(frame.index, pd.RangeIndex) or frame.empty:
-        raise ValueError("Boş dosya veya satır uzunluğu uyuşmazlığı.")
+        raise ValueError("Empty file or inconsistent row length.")
     stamps = pd.to_datetime(frame.pop("date"), format="ISO8601", utc=True).to_numpy("datetime64[ns]")
     if np.isnat(stamps).any() or (stamps.astype("datetime64[h]") != stamps).any() or not (
             np.diff(stamps) == np.timedelta64(1, "h")).all():
-        raise ValueError("Ölçümler saat başında, eksiksiz ve birer saat arayla sıralanmalı.")
+        raise ValueError("Expected consecutive whole hours in ascending order.")
     vals = frame.to_numpy(dtype=np.float64)
     if not np.isfinite(vals).all() or np.abs(vals).max() > 1e100:
-        raise ValueError("Eksik, sonsuz veya aşırı büyük ölçüm bulundu.")
+        raise ValueError("Found missing, infinite or out-of-range values.")
     return stamps.astype("datetime64[s]"), header[1:], vals
 
 
 def schedule(stamps, days):
     if days < 1:
-        raise ValueError("En az bir gün gerekli.")
+        raise ValueError("At least one day is required.")
     end = len(stamps) - (int(stamps[-1].astype("datetime64[h]").astype(int)) + 1) % 24
     starts = np.arange(end - days * 24, end, 24)
     if starts[0] < HISTORY:
-        raise ValueError(f"{days} tam test günü öncesinde en az 28 günlük geçmiş gerekiyor.")
+        raise ValueError(f"Need 28 days of history before {days} complete test days.")
     return starts
 
 
@@ -62,16 +62,16 @@ class Replay:
 
 
 def predict(history):
-    """D x 672 x C. Ulaşmamış tüm girdiler NaN. Sütunlar arası öğrenme yok."""
+    """D x 672 x C. Unavailable inputs are NaN. Channels are independent."""
     d, length, c = history.shape
     if length != HISTORY:
-        raise ValueError("Geçmiş 28 gün olmalı.")
+        raise ValueError("Expected 28 days of history.")
     def latest(x, axis):
         idx = x.shape[axis] - 1 - np.argmax(np.flip(np.isfinite(x), axis=axis), axis=axis)
         return np.take_along_axis(x, np.expand_dims(idx, axis), axis=axis).squeeze(axis)
     last = latest(history, 1)
     if not np.isfinite(last).all():
-        raise ValueError("Bazı tahmin anlarında 28 gün içinde erişilebilir ölçüm yok.")
+        raise ValueError("No available reading in the previous 28 days at some forecast origins.")
     flat = np.broadcast_to(last[:, None, :], (d, 24, c))
     weeks = history.reshape(d, 28, 24, c)[:, ::7, :, :]
     day = latest(history.reshape(d, 28, 24, c), 1)
@@ -98,9 +98,9 @@ def batch(values, starts, delay):
 def replay(values, starts, delay):
     a = np.asarray(delay)
     if a.shape not in [(), values.shape] or not np.isfinite(a).all() or a.min() < 0:
-        raise ValueError("Gecikmeler sonlu, negatif olmayan saatler olmalı ve boyutlar eşleşmeli.")
+        raise ValueError("Delays must be finite nonnegative hours with matching dimensions.")
     if len(starts) == 0 or min(starts) < HISTORY or max(starts) + 24 > len(values):
-        raise ValueError("Tahmin penceresi veri dışında.")
+        raise ValueError("Forecast window outside input data.")
     loss = np.zeros((len(LABELS), values.shape[1]))
     lead = np.zeros((len(LABELS), 24))
     daily = np.empty((len(LABELS), len(starts)))
@@ -142,7 +142,7 @@ def repair(base, live):
             if sign(res["fixed"]) == sign(before):
                 break
         if sign(res["fixed"]) != sign(before):
-            raise ArithmeticError("Onarım sayısal olarak doğrulanamadı.")
+            raise ArithmeticError("Could not verify the minimum intervention numerically.")
     return res
 
 
@@ -157,7 +157,7 @@ def verify(values, starts, ontime, live, a, b, result):
     mixed[:, ids] = rerun.losses
     gap = math.fsum(mixed[a] - mixed[b]) / mixed.shape[1]
     if not math.isclose(gap, result["fixed"], rel_tol=1e-9, abs_tol=1e-10) or sign(gap) != sign(result["base"]):
-        raise ArithmeticError("Onarım tekrarı uyuşmadı.")
+        raise ArithmeticError("Replaying the intervention did not reproduce the decision.")
     result["fixed"] = gap
 
 
@@ -187,7 +187,7 @@ def run(path, days=90, delay_path=None):
     if delay_path:
         ts, cols, delays = read(delay_path)
         if not np.array_equal(stamps, ts) or names != cols:
-            raise ValueError("Gecikme dosyasının tarihleri ve sütunları ölçümlerle aynı olmalı.")
+            raise ValueError("Dates and channels in the delay file must match the measurements.")
         scenarios.append(("file", delays))
     data = dict(version=VERSION, file=Path(path).name, sha256=digest(path), names=names,
                 delays=digest(delay_path) if delay_path else None, labels=LABELS,

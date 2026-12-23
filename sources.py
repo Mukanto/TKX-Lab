@@ -49,8 +49,11 @@ def direct_test(x, rows, selection):
     chosen = selection["selected"]
     best = ranked(scores.round(12), len(chosen))
     means = {key: float(scores[selection[key]].mean()) for key in ("selected", "raw", "volume")}
+    savings = late - timely
     return {
         "means": {**means, "random": float(scores.mean()), "oracle": float(scores[best].mean())},
+        "fleet_mae_savings": {key: float(savings[selection[key]].sum()/len(scores))
+                              for key in ("selected", "raw", "volume")},
         "contrast": means["selected"] - max(means["raw"], means["volume"]),
         "hits": len(set(best).intersection(chosen)),
         "best": best, "test_scores": scores.tolist(), "zero_test": int(np.sum(late+timely == 0)),
@@ -101,23 +104,30 @@ def own_design(x, rows, ids):
         calendar, (len(ids), *calendar.shape))), axis=2)
 
 
-def match(residuals, changes):
+def match(residuals, changes, excluded=None):
     """One training-only match per target. Source IDs are already in column order."""
     u = transform(residuals, standardize(residuals))
     v = transform(changes, standardize(changes))
     corr = (u @ v.T) / u.shape[1]
-    indices = np.argmax(np.abs(corr).round(12), axis=1)
+    scores = np.abs(corr).round(12)
+    if excluded is not None:
+        scores[excluded] = -np.inf
+    indices = np.argmax(scores, axis=1)
     return indices, corr[np.arange(len(indices)), indices]
 
 
-def fit_links(x, rows, targets, sources):
+def fit_links(x, rows, targets, sources, changes=None):
     """Caller supplies a training prefix only. No future measurement enters matching."""
     own = own_design(x, rows, targets)
     y = x[rows[None, :], targets[:, None]]
     model_a = fit(own, y)
     residual = y - predict(own, model_a)
-    changes = lagged(x, rows, sources, [24, 48])
-    indices, corr = match(residual, changes[..., 0] - changes[..., 1])
+    if changes is None:
+        changes = lagged(x, rows, sources, [24, 48])
+    blocked = targets[:, None] == sources[None, :]
+    if blocked.all(axis=1).any():
+        raise ValueError("No source other than the target.")
+    indices, corr = match(residual, changes[..., 0] - changes[..., 1], blocked)
     peers = sources[indices]
     combined = np.concatenate((own, lagged(x, rows, peers, [48, 72, 168, 24])), axis=2)
     models = (model_a, fit(combined[..., :-1], y), fit(combined, y))
@@ -131,13 +141,17 @@ def forecasts(x, rows, targets, peers, models):
     return [predict(f, m) for f, m in zip((own, combined[..., :-1], combined), models)]
 
 
-def peer_test(x, train, test, selected):
+def peer_test(x, train, test, selected, *, unrestricted=False):
     sources = np.array(sorted(selected))
     targets = np.setdiff1d(np.arange(x.shape[1]), sources)
+    if unrestricted:
+        sources = np.arange(x.shape[1])
+    history = x[:train[-1]+1]
+    changes = lagged(history, train, sources, [24, 48])
     edges = []
     for offset in range(0, len(targets), BATCH):
         ids = targets[offset:offset + BATCH]
-        peers, corr, models = fit_links(x[:train[-1]+1], train, ids, sources)
+        peers, corr, models = fit_links(history, train, ids, sources, changes)
         preds = forecasts(x, test, ids, peers, models)
         actual = x[test[None, :], ids[:, None]]
         a, b, c = [np.abs(pred - actual).mean(axis=1) for pred in preds]
@@ -149,6 +163,7 @@ def peer_test(x, train, test, selected):
     cb = float(np.mean([e["incremental"] for e in edges]))
     ca = float(np.mean([e["versus_own"] for e in edges]))
     return dict(incremental=cb, versus_own=ca, contrast=min(cb, ca), edges=edges,
+                distinct_sources=len({e["source"] for e in edges}),
                 zero_incremental=sum(e["stale_mae"]+e["fresh_mae"] == 0 for e in edges),
                 zero_own=sum(e["own_mae"]+e["fresh_mae"] == 0 for e in edges))
 
@@ -166,14 +181,16 @@ def evaluate(stamps, names, x, days=90):
             train=str(stamps[left])[:10], train_end=str(stamps[train[-1]])[:10],
             start=str(stamps[right])[:10], end=str(stamps[test[-1]])[:10],
             selection=frozen, direct=direct_test(x, test, frozen),
-            peer=peer_test(x, train, test, frozen["selected"])))
+            peer=peer_test(x, train, test, frozen["selected"]),
+            pool=peer_test(x, train, test, frozen["selected"], unrestricted=True)))
     means = {key: float(np.mean([r["direct"]["means"][key] for r in folds]))
              for key in folds[0]["direct"]["means"]}
     direct = evidence([r["direct"]["contrast"] for r in folds], "direct",
                       [r["direct"]["means"]["selected"] for r in folds])
     peer = evidence([r["peer"]["contrast"] for r in folds], "peer")
+    pool = evidence([r["pool"]["contrast"] for r in folds], "peer")
     return dict(version=VERSION, names=names, days=days, budget=k, lag_hours=24, folds=folds,
-                direct=direct, peer=peer, means=means,
+                direct=direct, peer=peer, means=means, pool=pool,
                 hits=sum(r["direct"]["hits"] for r in folds),
                 incremental=float(np.mean([r["peer"]["incremental"] for r in folds])),
                 versus_own=float(np.mean([r["peer"]["versus_own"] for r in folds])))

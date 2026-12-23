@@ -1,0 +1,560 @@
+{
+  "ECL": {
+    "sha256": "0a96854fc5c6dd6775147eca20668ba571dde1848fcb2df470a666d1623f6362",
+    "days": 90,
+    "folds": [
+      {
+        "start": "2012-07-15",
+        "selected": [
+          "MT_127",
+          "MT_103",
+          "MT_081",
+          "MT_129",
+          "MT_126"
+        ],
+        "hits": 2,
+        "zero_test": 0,
+        "zero_train": 0,
+        "scores": {
+          "selected": 0.22656147041987826,
+          "raw": 0.09928529107264475,
+          "volume": 0.09413726295053565,
+          "random": 0.0940797547434387,
+          "oracle": 0.2703480597318483
+        },
+        "fleet": {
+          "selected": 1.8277027806622823,
+          "raw": 31.997111168801187,
+          "volume": 31.375980731510317
+        },
+        "peer": {
+          "incremental": -0.016017259133557293,
+          "versus_own": -0.12476727748162748,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": 0.007213415878498419,
+          "versus_own": -0.002385484986106025,
+          "distinct_sources": 83
+        }
+      },
+      {
+        "start": "2012-10-13",
+        "selected": [
+          "MT_124",
+          "MT_103",
+          "MT_132",
+          "MT_126",
+          "MT_081"
+        ],
+        "hits": 3,
+        "zero_test": 1,
+        "zero_train": 0,
+        "scores": {
+          "selected": 0.2504448759646539,
+          "raw": 0.11399129937135097,
+          "volume": 0.10362830737236314,
+          "random": 0.09742797995115805,
+          "oracle": 0.26977270539585585
+        },
+        "fleet": {
+          "selected": 2.5414301373024113,
+          "raw": 17.787168281989153,
+          "volume": 16.95413782162224
+        },
+        "peer": {
+          "incremental": -0.0016819140585460318,
+          "versus_own": -0.008316643358932625,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": 0.004272747370170993,
+          "versus_own": -0.0029285402344756016,
+          "distinct_sources": 96
+        }
+      },
+      {
+        "start": "2013-01-11",
+        "selected": [
+          "MT_298",
+          "MT_081",
+          "MT_124",
+          "MT_103",
+          "MT_087"
+        ],
+        "hits": 3,
+        "zero_test": 2,
+        "zero_train": 1,
+        "scores": {
+          "selected": 0.2165903547690105,
+          "raw": 0.10653660958147648,
+          "volume": 0.08556161217732662,
+          "random": 0.08789511995598144,
+          "oracle": 0.27330866733532905
+        },
+        "fleet": {
+          "selected": 2.144722799123111,
+          "raw": 11.438408618899276,
+          "volume": 10.56908388138918
+        },
+        "peer": {
+          "incremental": -0.0019807844272693225,
+          "versus_own": -0.006144828165599717,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": -0.0007104321225597687,
+          "versus_own": -0.005279444748967046,
+          "distinct_sources": 81
+        }
+      },
+      {
+        "start": "2013-04-11",
+        "selected": [
+          "MT_124",
+          "MT_081",
+          "MT_132",
+          "MT_319",
+          "MT_103"
+        ],
+        "hits": 4,
+        "zero_test": 2,
+        "zero_train": 2,
+        "scores": {
+          "selected": 0.24300340891911465,
+          "raw": 0.12868563932234584,
+          "volume": 0.11501671421309576,
+          "random": 0.10629495245608579,
+          "oracle": 0.25078181958063783
+        },
+        "fleet": {
+          "selected": 2.4470058843890623,
+          "raw": 29.797421253028727,
+          "volume": 29.649537037037028
+        },
+        "peer": {
+          "incremental": -0.0005281525283233483,
+          "versus_own": 0.00038921410379538497,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": 0.0032215747191083853,
+          "versus_own": -0.004823632199086962,
+          "distinct_sources": 129
+        }
+      },
+      {
+        "start": "2013-07-10",
+        "selected": [
+          "MT_132",
+          "MT_081",
+          "MT_129",
+          "MT_124",
+          "MT_103"
+        ],
+        "hits": 3,
+        "zero_test": 2,
+        "zero_train": 2,
+        "scores": {
+          "selected": 0.22906439849421062,
+          "raw": 0.11853319249954124,
+          "volume": 0.11879224854033968,
+          "random": 0.09864494827361196,
+          "oracle": 0.24560838309449767
+        },
+        "fleet": {
+          "selected": 1.9861875504788276,
+          "raw": 30.024059651551866,
+          "volume": 30.116323410638053
+        },
+        "peer": {
+          "incremental": 0.00022434436848921423,
+          "versus_own": -0.0006025968636572979,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": 0.022260319322211737,
+          "versus_own": -0.0046526101620502636,
+          "distinct_sources": 94
+        }
+      },
+      {
+        "start": "2013-10-08",
+        "selected": [
+          "MT_124",
+          "MT_132",
+          "MT_126",
+          "MT_103",
+          "MT_087"
+        ],
+        "hits": 2,
+        "zero_test": 2,
+        "zero_train": 2,
+        "scores": {
+          "selected": 0.24093206316124785,
+          "raw": 0.1042556002791116,
+          "volume": 0.08988722157805587,
+          "random": 0.09360590293042086,
+          "oracle": 0.2523979742250912
+        },
+        "fleet": {
+          "selected": 2.3275845159801545,
+          "raw": 14.25762662974501,
+          "volume": 13.466666666666665
+        },
+        "peer": {
+          "incremental": -0.0003121399579473498,
+          "versus_own": -0.006149327593465432,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": 0.005986014926766525,
+          "versus_own": -0.003418857704249274,
+          "distinct_sources": 91
+        }
+      },
+      {
+        "start": "2014-01-06",
+        "selected": [
+          "MT_124",
+          "MT_103",
+          "MT_319",
+          "MT_120",
+          "MT_299"
+        ],
+        "hits": 3,
+        "zero_test": 1,
+        "zero_train": 2,
+        "scores": {
+          "selected": 0.234469141601442,
+          "raw": 0.0995952878169359,
+          "volume": 0.08565332474947727,
+          "random": 0.08700878822796984,
+          "oracle": 0.2577846541747942
+        },
+        "fleet": {
+          "selected": 1.4060589015807081,
+          "raw": 9.66342881043037,
+          "volume": 8.682806911272644
+        },
+        "peer": {
+          "incremental": -0.004558265734650216,
+          "versus_own": -0.0069469853899833045,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": -0.004758568193414101,
+          "versus_own": -0.0108622182005451,
+          "distinct_sources": 63
+        }
+      },
+      {
+        "start": "2014-04-06",
+        "selected": [
+          "MT_124",
+          "MT_103",
+          "MT_132",
+          "MT_319",
+          "MT_025"
+        ],
+        "hits": 4,
+        "zero_test": 1,
+        "zero_train": 1,
+        "scores": {
+          "selected": 0.2511658396034277,
+          "raw": 0.12166854182743578,
+          "volume": 0.11224620911975666,
+          "random": 0.09571062291782835,
+          "oracle": 0.2566082295635829
+        },
+        "fleet": {
+          "selected": 1.9070526133610248,
+          "raw": 26.575813430252683,
+          "volume": 25.926922522210685
+        },
+        "peer": {
+          "incremental": -0.00260340831804133,
+          "versus_own": -0.003539533306366595,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": 0.006303293790159915,
+          "versus_own": -0.00347514230555944,
+          "distinct_sources": 127
+        }
+      },
+      {
+        "start": "2014-07-05",
+        "selected": [
+          "MT_025",
+          "MT_319",
+          "MT_081",
+          "MT_132",
+          "MT_124"
+        ],
+        "hits": 3,
+        "zero_test": 1,
+        "zero_train": 1,
+        "scores": {
+          "selected": 0.2459779313749378,
+          "raw": 0.12145132174879783,
+          "volume": 0.11117423690367442,
+          "random": 0.0960898891767417,
+          "oracle": 0.2567406745397768
+        },
+        "fleet": {
+          "selected": 1.6742774316372449,
+          "raw": 27.780595938617743,
+          "volume": 27.86970116533979
+        },
+        "peer": {
+          "incremental": 0.00037032417553042917,
+          "versus_own": -3.2374779570735245e-06,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": 0.004397828467975365,
+          "versus_own": -0.003376818056915618,
+          "distinct_sources": 102
+        }
+      },
+      {
+        "start": "2014-10-03",
+        "selected": [
+          "MT_124",
+          "MT_319",
+          "MT_103",
+          "MT_025",
+          "MT_087"
+        ],
+        "hits": 4,
+        "zero_test": 1,
+        "zero_train": 1,
+        "scores": {
+          "selected": 0.2415977476867343,
+          "raw": 0.09690328788922384,
+          "volume": 0.09049751429487281,
+          "random": 0.09140933936216035,
+          "oracle": 0.256023604284442
+        },
+        "fleet": {
+          "selected": 1.8434781354563283,
+          "raw": 21.013498038536984,
+          "volume": 20.67090833044883
+        },
+        "peer": {
+          "incremental": 0.00035587510286627574,
+          "versus_own": -0.0026017823977493165,
+          "distinct_sources": 5
+        },
+        "pool": {
+          "incremental": 0.007527828123628205,
+          "versus_own": 0.004979832396611359,
+          "distinct_sources": 86
+        }
+      }
+    ],
+    "passed": {
+      "direct": true,
+      "peer": false,
+      "pool": false
+    }
+  },
+  "ETTh2": {
+    "sha256": "a3dc2c597b9218c7ce1cd55eb77b283fd459a1d09d753063f944967dd6b9218b",
+    "days": 90,
+    "folds": [
+      {
+        "start": "2017-01-02",
+        "selected": [
+          "OT"
+        ],
+        "hits": 1,
+        "zero_test": 0,
+        "zero_train": 0,
+        "scores": {
+          "selected": 0.124527667445338,
+          "raw": 0.124527667445338,
+          "volume": 0.07587301245162792,
+          "random": 0.07331674216406744,
+          "oracle": 0.124527667445338
+        },
+        "fleet": {
+          "selected": 0.11724543379097392,
+          "raw": 0.11724543379097392,
+          "volume": 0.07595582033591297
+        },
+        "peer": {
+          "incremental": -0.0017032712832619281,
+          "versus_own": -0.0506284668888779,
+          "distinct_sources": 1
+        },
+        "pool": {
+          "incremental": 0.03974063399746264,
+          "versus_own": 0.04108784753121029,
+          "distinct_sources": 3
+        }
+      },
+      {
+        "start": "2017-04-02",
+        "selected": [
+          "OT"
+        ],
+        "hits": 0,
+        "zero_test": 0,
+        "zero_train": 0,
+        "scores": {
+          "selected": 0.16167428223218175,
+          "raw": 0.16167428223218175,
+          "volume": 0.14919291669651577,
+          "random": 0.16762473312387352,
+          "oracle": 0.2709440616250567
+        },
+        "fleet": {
+          "selected": 0.2100242697372638,
+          "raw": 0.2100242697372638,
+          "volume": 0.34466547537102254
+        },
+        "peer": {
+          "incremental": 0.009385565297076062,
+          "versus_own": -0.02738838485567853,
+          "distinct_sources": 1
+        },
+        "pool": {
+          "incremental": 0.04198368532390753,
+          "versus_own": -0.11097336112230294,
+          "distinct_sources": 4
+        }
+      },
+      {
+        "start": "2017-07-01",
+        "selected": [
+          "LULL"
+        ],
+        "hits": 0,
+        "zero_test": 0,
+        "zero_train": 0,
+        "scores": {
+          "selected": 0.07055187153666888,
+          "raw": 0.11197065754852348,
+          "volume": 0.10645235527743661,
+          "random": 0.09980245770939636,
+          "oracle": 0.16681183595672242
+        },
+        "fleet": {
+          "selected": 0.014422883534872977,
+          "raw": 0.1297904772733254,
+          "volume": 0.10587467390393453
+        },
+        "peer": {
+          "incremental": 0.002044353920601433,
+          "versus_own": 0.03614038461901806,
+          "distinct_sources": 1
+        },
+        "pool": {
+          "incremental": 0.05358099171757402,
+          "versus_own": -0.0016779508919729836,
+          "distinct_sources": 2
+        }
+      },
+      {
+        "start": "2017-09-29",
+        "selected": [
+          "OT"
+        ],
+        "hits": 1,
+        "zero_test": 0,
+        "zero_train": 0,
+        "scores": {
+          "selected": 0.15334366747172168,
+          "raw": 0.15334366747172168,
+          "volume": 0.1370192498286817,
+          "random": 0.1014609059711272,
+          "oracle": 0.15334366747172168
+        },
+        "fleet": {
+          "selected": 0.14099203240934507,
+          "raw": 0.14099203240934507,
+          "volume": 0.17957082274098882
+        },
+        "peer": {
+          "incremental": -0.02015667263733007,
+          "versus_own": -0.049424382968061085,
+          "distinct_sources": 1
+        },
+        "pool": {
+          "incremental": 0.03048566856814278,
+          "versus_own": 0.045211790332199575,
+          "distinct_sources": 6
+        }
+      },
+      {
+        "start": "2017-12-28",
+        "selected": [
+          "OT"
+        ],
+        "hits": 1,
+        "zero_test": 0,
+        "zero_train": 0,
+        "scores": {
+          "selected": 0.1373950685345768,
+          "raw": 0.08392119575985131,
+          "volume": 0.06008171903399917,
+          "random": 0.08669704198126461,
+          "oracle": 0.1373950685345768
+        },
+        "fleet": {
+          "selected": 0.1463980809638828,
+          "raw": 0.1211510577529827,
+          "volume": 0.07984741667591067
+        },
+        "peer": {
+          "incremental": -0.004043546078273372,
+          "versus_own": -0.008184715874778587,
+          "distinct_sources": 1
+        },
+        "pool": {
+          "incremental": 0.034036075956893515,
+          "versus_own": 0.04246139699558248,
+          "distinct_sources": 5
+        }
+      },
+      {
+        "start": "2018-03-28",
+        "selected": [
+          "OT"
+        ],
+        "hits": 1,
+        "zero_test": 0,
+        "zero_train": 0,
+        "scores": {
+          "selected": 0.1668099902701319,
+          "raw": 0.1668099902701319,
+          "volume": 0.0723048250956629,
+          "random": 0.0686705647185726,
+          "oracle": 0.1668099902701319
+        },
+        "fleet": {
+          "selected": 0.20917112650694675,
+          "raw": 0.20917112650694675,
+          "volume": 0.0753075409187842
+        },
+        "peer": {
+          "incremental": -0.051018668228487336,
+          "versus_own": -0.051435069844912217,
+          "distinct_sources": 1
+        },
+        "pool": {
+          "incremental": 0.010813925855931628,
+          "versus_own": -0.005269932283584681,
+          "distinct_sources": 6
+        }
+      }
+    ],
+    "passed": {
+      "direct": false,
+      "peer": false,
+      "pool": false
+    }
+  }
+}

@@ -44,9 +44,9 @@ STUDY = Study(
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent
-    output = root / "raporlar"
+    output = root / "reports"
     output.mkdir(exist_ok=True)
-    source = (root / "karar.py").read_text(encoding="utf-8")
+    source = (root / "decision.py").read_text(encoding="utf-8")
     (output / "k02_study.py").write_text(source + "\n" + STUDY_SOURCE, encoding="utf-8", newline="\n")
     # Supplement, never replace the deterministic three-noise-probe result.
     supplement = '''

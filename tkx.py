@@ -1,14 +1,16 @@
-"""TKX-Lab yerel komut satırı."""
+"""Offline TKX-Lab command line."""
 from argparse import ArgumentParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from html import escape
 import json
-from motor import run
-from kayit import audit
-from aktarim import run_transfer
-from aktarim_rapor import report
-from demo import example
+from engine import run
+from sources import run_sources
+from source_report import source_report
+from ledger import audit
+from transfer import run_transfer
+from transfer_report import report
+from demo_data import example
 
 ROOT = Path(__file__).resolve().parent
 
@@ -22,64 +24,72 @@ def evidence_html(result):
         row += [f"{m:.5g}" for m in h["mae"]] if h["mae"] else [None,None]
         row += [h["status"], h["preferred"], ", ".join(str(x["row"]) for x in h["events"])]
         rows.append("<tr>"+"".join("<td>"+cell(v)+"</td>" for v in row)+"</tr>")
-    cols = ["An (UTC)", "Bekleyen", "Gelen", *[s+" MAE" for s in result["models"]], "Durum", "Düşük hata", "Gerçekleşme satırları"]
-    return f"""<!doctype html><html lang="tr"><meta charset="utf-8"><title>TKX • Karar geçmişi</title>
+    cols = ["Time (UTC)", "Pending", "Observed", *[s+" MAE" for s in result["models"]], "Status", "Lower MAE", "Outcome rows"]
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>TKX • Decision history</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>body{{margin:5% auto;width:90%;max-width:1150px;font:16px/1.55 Segoe UI,sans-serif;background:#f5f6f2;color:#153739}}
     table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;padding:12px;border-bottom:1px solid #dae2dc}}
     th{{background:#123e3c;color:white}}div{{overflow:auto}}p{{max-width:83ch}}b{{color:#006758}}</style>
-    <b>TKX / LAB &nbsp; · &nbsp; HARİCİ TAHMİNLER</b><h1>Karar geçmişi</h1>
-    <p>{result["total"]} eşleşmiş tahmin çifti. İlk görünüm son tahminin üretildiği anda başlar. Her yeni ölçüm veya düzeltme ayrı bir görünüm oluşturur. Eksik sonuç varken hata geçicidir. Zaman ihlali veya eksik girdi beyanı tüm karşılaştırmayı durdurur.</p>
+    <b>TKX / LAB &nbsp; · &nbsp; EXTERNAL FORECASTS</b><h1>Decision history</h1>
+    <p>{result["total"]} matched forecast pairs. The history starts when the last forecast is issued. Each new observation or revision updates the result. Errors are provisional while outcomes are pending. Timing violations or unknown input times block the comparison.</p>
     <div><table><tr>{''.join('<th>'+cell(k)+'</th>' for k in cols)}</tr>{''.join(rows)}</table></div>
-    <p><b>İhlaller</b> {cell(result['violations'])} · <b>Son girdi zamanı belirsiz satırlar</b> {cell(result['unknown'])}</p>
-    <p>Girdi saatleri beyana dayanır. Bu denetim eğitim verisini incelemez. Aynı anda gelen sonuçlar birlikte uygulanır. Dosyadaki olaylarla geçmiş yeniden hesaplanır.</p></html>"""
+    <p><b>Violations</b> {cell(result['violations'])} · <b>Rows with unknown input times</b> {cell(result['unknown'])}</p>
+    <p>The audit uses declared input times and cannot inspect training data. Events arriving together are applied together. The history is reconstructed from the supplied files.</p></html>"""
 
 
 def main():
-    p = ArgumentParser(description="Yerel tahmin denetimi")
-    p.add_argument("--veri", type=Path, help="Saatlik ölçüm CSV")
-    p.add_argument("--gecikme", type=Path, help="Aynı düzende gecikme saatleri")
-    p.add_argument("--gun", type=int, default=90)
-    p.add_argument("--aktarim", action="store_true", help="Geçmiş seçimleri ileri dönemlerde sına")
-    p.add_argument("--sentetik", action="store_true", help="Tekrarlanabilir sentetik örnek kullan")
-    p.add_argument("--tahmin", type=Path)
-    p.add_argument("--gercek", type=Path)
-    p.add_argument("--cikti", type=Path, default=ROOT / "raporlar")
+    p = ArgumentParser(description="Offline forecast audit")
+    p.add_argument("--data", type=Path, help="Hourly measurement CSV")
+    p.add_argument("--delay", type=Path, help="Matching CSV of delays in hours")
+    p.add_argument("--days", type=int, default=90)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--transfer", action="store_true", help="Evaluate raw savings in later periods")
+    mode.add_argument("--sources", action="store_true", help="Evaluate scale-free rankings and predictive links")
+    p.add_argument("--synthetic", action="store_true", help="Generate a reproducible panel")
+    p.add_argument("--forecasts", type=Path)
+    p.add_argument("--outcomes", type=Path)
+    p.add_argument("--output", type=Path, default=ROOT / "reports")
     args = p.parse_args()
-    if bool(args.tahmin) != bool(args.gercek) or (args.tahmin and (args.veri or args.gecikme)):
-        p.error("--tahmin ve --gercek birlikte, ölçüm kipinden ayrı kullanılmalı.")
-    if args.gecikme and not args.veri:
-        p.error("--gecikme için --veri gerekli.")
-    if args.aktarim and (args.tahmin or args.gecikme):
-        p.error("--aktarim yalnızca sabit gecikme senaryolarını destekliyor.")
-    if args.sentetik and (args.veri or args.tahmin):
-        p.error("--sentetik ayrı veri kaynağıyla kullanılamaz.")
+    if bool(args.forecasts) != bool(args.outcomes) or (args.forecasts and (args.data or args.delay)):
+        p.error("--forecasts and --outcomes must be provided together without measurements.")
+    if args.delay and not args.data:
+        p.error("--delay requires --data.")
+    if (args.transfer or args.sources) and (args.forecasts or args.delay):
+        p.error("--transfer and --sources use only simulated delays and measurement data.")
+    if args.synthetic and (args.data or args.forecasts):
+        p.error("--synthetic requires no external input files.")
     try:
-        out = args.cikti
+        out = args.output
         out.mkdir(exist_ok=True, parents=True)
-        if args.tahmin:
-            data = audit(args.tahmin, args.gercek)
+        if args.forecasts:
+            data = audit(args.forecasts, args.outcomes)
             html = evidence_html(data)
-            stem = "Karar"
+            stem = "Decision"
         else:
             with TemporaryDirectory() as folder:
-                paths = [args.veri] if args.veri else [ROOT.parent/"psc"/"data"/f"{n}.csv" for n in ("ECL","ETTh2")]
-                if args.sentetik or (not args.veri and not all(x.is_file() for x in paths)):
+                paths = [args.data] if args.data else [ROOT.parent/"psc"/"data"/f"{n}.csv" for n in ("ECL","ETTh2")]
+                if args.transfer or args.sources:
+                    paths = paths[:1]
+                if args.synthetic or (not args.data and not all(x.is_file() for x in paths)):
                     paths = [example(folder)]
-                    print("Sentetik örnek kullanılıyor.")
-                if args.aktarim:
-                    data = run_transfer(paths[0], args.gun)
+                    print("Using synthetic data.")
+                if args.sources:
+                    data = run_sources(paths[0], args.days)
+                    html = source_report(data)
+                    stem = "Sources"
+                elif args.transfer:
+                    data = run_transfer(paths[0], args.days)
                     html = report(data)
-                    stem = "Aktarim"
+                    stem = "Transfer"
                 else:
-                    data = [run(path, args.gun, args.gecikme) for path in paths]
+                    data = [run(path, args.days, args.delay) for path in paths]
                     payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("<", r"\u003c")
-                    html = (ROOT/"rapor.html").read_text(encoding="utf-8").replace("__RESULTS__", payload)
-                    stem = "Denetim" if not args.veri else "Ozel"
+                    html = (ROOT/"report.html").read_text(encoding="utf-8").replace("__RESULTS__", payload)
+                    stem = "Audit" if not args.data else "Custom"
         for suffix, content in ((".html", html), (".json", json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2))):
             dest = out / (stem + suffix)
-            if dest.resolve() in {i.resolve() for i in (args.veri,args.gecikme,args.tahmin,args.gercek) if i}:
-                p.error("Girdi ve çıktı aynı olamaz.")
+            if dest.resolve() in {i.resolve() for i in (args.data,args.delay,args.forecasts,args.outcomes) if i}:
+                p.error("Input and output must differ.")
             dest.write_text(content, encoding="utf-8")
             print(dest)
     except (ValueError, OSError, OverflowError) as problem:

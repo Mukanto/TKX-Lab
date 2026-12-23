@@ -5,7 +5,7 @@ import pandas as pd
 
 
 def example(folder):
-    path = Path(folder) / "Sentetik.csv"
+    path = Path(folder) / "Synthetic.csv"
     n = 1096*24
     rng = np.random.default_rng(42)
     t = np.arange(n)
