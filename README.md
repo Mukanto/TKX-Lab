@@ -1,8 +1,8 @@
-# TKX-Lab 0.3.0
+# TKX-Lab 0.4.0
 
 Which data feeds are worth getting sooner? TKX-Lab replays hourly forecasts with delayed readings, ranks channels using past data and tests those choices on later periods. Reports run locally and include the underlying numbers in JSON.
 
-[Study results](docs/findings.md) · [Source evaluation design](docs/K04-K05-design.md) · [Exploratory follow-up](docs/K06-design.md) · [Optional Truth_Gate checks](docs/truth-gate.md)
+[External validation and access costs](docs/external-results.md) · [Initial results](docs/findings.md) · [Source evaluation design](docs/K04-K05-design.md) · [Exploratory follow-up](docs/K06-design.md) · [Optional Truth_Gate checks](docs/truth-gate.md)
 
 ## Quick start
 
@@ -23,6 +23,7 @@ On Windows, **Start.cmd** opens the Tk desktop launcher. Each desktop run gets a
 
 | Command after `python tkx.py` | Report | Question |
 |---|---|---|
+| `--arrivals hourly.csv` | Arrivals | Which readings actually meet the forecast deadline? How many requests would each polling schedule take? |
 | `--data panel.csv --sources` | Sources | Where does timely access improve a channel's own forecast relative to its errors? Can the same reading help other targets? |
 | `--data panel.csv --transfer` | Transfer | Which sources save the most raw MAE across all channels under 12, 24 and 48 hours of delay? |
 | `--data panel.csv --days 30` | Custom | Does simulated delay reverse the preferred method? Which smallest set restores it? |
@@ -32,6 +33,30 @@ On Windows, **Start.cmd** opens the Tk desktop launcher. Each desktop run gets a
 Use `--synthetic` in place of `--data panel.csv` for built-in simulations. The basic demo writes `Audit.html`. Without an explicit dataset the basic audit looks for both ECL.csv and ETTh2.csv in `../psc/data/`. The two historical selection modes look for ECL.csv there. Missing defaults trigger a labeled synthetic example.
 
 **Separate the objectives.** On ECL, ranking by relative improvement beat both simple controls in all ten historical test periods on that metric. Ranking by raw savings saved substantially more total error. Neither tested cross-channel policy reliably beat both of its controls. All delays were simulated. No field intervention follows from these observations.
+
+**External validation.** The relative rule cleared its engineering thresholds on weather data but missed them on European electricity demand. A fixed first list did as well or better than continually reranking on weather data. In the British generation replay, the simulated 24-hour delay produced a much larger penalty than recorded publication times. See [results and limits](docs/external-results.md).
+
+### First releases and polling costs
+
+Use one long-format log per shared feed. Supply complete UTC hours for the measurement end and explicit UTC offsets or Z for both timestamps. Record when the reading reached the client in `available_at`. If only provider publication times exist, the report describes that earlier stage. Keep revisions as additional rows. The earliest release supplies both the input and the target. Conflicting simultaneous values are rejected.
+
+```csv
+time,available_at,source,value
+2025-01-01T01:00:00Z,2025-01-01T01:12:13Z,S1,12.4
+2025-01-01T01:00:00Z,2025-01-01T01:15:45Z,S2,9.2
+2025-01-01T01:00:00Z,2025-01-01T03:08:20Z,S1,12.6
+```
+
+```sh
+python tkx.py --arrivals hourly.csv --days 90
+python tkx.py --arrivals hourly.csv --transport-seconds 1 --advance-seconds 60 --output reports/early
+```
+
+Open `reports/Arrivals.html` to compare source delays, errors on common test days, polling volume and a one-second delivery sensitivity check. Use at least 28 days of history before the requested test days. Missing test targets exclude a whole day for every method. Missing historical hours are skipped. The polling simulation is meaningful when the log records publication times. Applying it to a client log models an additional collection step.
+
+Optionally pass `--request-cost` with the incremental cost of one call in your own units. Omission leaves monetary cost unknown. The estimate assumes one request fetches all channels with no retries. Fixed fees, data volume, monthly quotas and switching costs are separate. The Sources report compares a rolling shortlist to its initial list and calculates a break-even penalty in score units.
+
+The main program works offline. [Optional data preparation](docs/external-results.md#reproduction) includes a public Elexon downloader and a converter for half-hour records.
 
 ### Hourly CSV
 

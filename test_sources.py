@@ -7,7 +7,7 @@ import numpy as np
 from evidence import evidence
 from source_report import source_report
 from sources import (direct_losses, evaluate, fit_links, forecasts, match,
-                     peer_test, plan, relative)
+                     peer_test, plan, relative, switching)
 from transfer import windows
 
 
@@ -136,10 +136,27 @@ class SourceChecks(unittest.TestCase):
         self.assertIn("Insufficient folds", html)
         self.assertIn("exploratory", html)
 
+class SwitchingTests(unittest.TestCase):
+    def test_reactivation_and_fixed_baseline(self):
+        def block(selected, scores):
+            return dict(selection=dict(selected=selected), direct=dict(test_scores=scores), start="day")
+        a = block([1, 0], [1., 1., 0.])
+        b = block([0, 2], [0., .1, .5])
+        c = block([0, 1], [0., .1, .2])
+        d = block([2, 0], [0., .2, .1])
+        r = switching([a, b, c, d])
+        self.assertEqual(r["activations"], 3)
+        self.assertEqual((r["wins"], r["ties"], r["losses"]), (1, 1, 1))
+        self.assertAlmostEqual(r["mean"], .05)
+        self.assertAlmostEqual(r["break_even"], .1)
+        self.assertIsNone(switching([a])["mean"])
+        self.assertIsNone(switching([a, c])["break_even"])
+
+
 class PublishedStudy(unittest.TestCase):
     def test_reference_decisions(self):
         refs = json.loads(REFERENCE.read_text(encoding="utf-8"))
-        for key, count in (("ECL", 10), ("ETTh2", 6)):
+        for key, count in (("ECL", 10), ("ETTh2", 6), ("OPSD", 14), ("WTH", 14)):
             ref = refs[key]
             self.assertEqual(len(ref["folds"]), count)
             scores = [f["scores"] for f in ref["folds"]]

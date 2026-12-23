@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from html import escape
 import json
+from arrivals import audit_arrivals, arrival_report
 from engine import run
 from sources import run_sources
 from source_report import source_report
@@ -45,11 +46,20 @@ def main():
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--transfer", action="store_true", help="Evaluate raw savings in later periods")
     mode.add_argument("--sources", action="store_true", help="Evaluate scale-free rankings and predictive links")
+    mode.add_argument("--arrivals", type=Path, help="First-release replay of an hourly arrival CSV")
+    p.add_argument("--request-cost", type=float, help="Price per shared feed request, in your units")
+    p.add_argument("--transport-seconds", type=int, help="Simulated poll response time (0–299)")
+    p.add_argument("--advance-seconds", type=int, help="Start each poll this many seconds early (0–299)")
     p.add_argument("--synthetic", action="store_true", help="Generate a reproducible panel")
     p.add_argument("--forecasts", type=Path)
     p.add_argument("--outcomes", type=Path)
     p.add_argument("--output", type=Path, default=ROOT / "reports")
     args = p.parse_args()
+    if args.arrivals and any((args.data, args.delay, args.synthetic, args.forecasts, args.outcomes)):
+        p.error("--arrivals takes one log, separately from other inputs.")
+    if not args.arrivals and any(v is not None for v in (
+            args.request_cost, args.transport_seconds, args.advance_seconds)):
+        p.error("Polling options require --arrivals.")
     if bool(args.forecasts) != bool(args.outcomes) or (args.forecasts and (args.data or args.delay)):
         p.error("--forecasts and --outcomes must be provided together without measurements.")
     if args.delay and not args.data:
@@ -61,7 +71,12 @@ def main():
     try:
         out = args.output
         out.mkdir(exist_ok=True, parents=True)
-        if args.forecasts:
+        if args.arrivals:
+            data = audit_arrivals(args.arrivals, args.days, args.request_cost,
+                                  args.transport_seconds or 0, args.advance_seconds or 0)
+            html = arrival_report(data)
+            stem = "Arrivals"
+        elif args.forecasts:
             data = audit(args.forecasts, args.outcomes)
             html = evidence_html(data)
             stem = "Decision"
@@ -88,7 +103,7 @@ def main():
                     stem = "Audit" if not args.data else "Custom"
         for suffix, content in ((".html", html), (".json", json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2))):
             dest = out / (stem + suffix)
-            if dest.resolve() in {i.resolve() for i in (args.data,args.delay,args.forecasts,args.outcomes) if i}:
+            if dest.resolve() in {i.resolve() for i in (args.data,args.delay,args.forecasts,args.outcomes,args.arrivals) if i}:
                 p.error("Input and output must differ.")
             dest.write_text(content, encoding="utf-8")
             print(dest)

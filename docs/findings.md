@@ -1,5 +1,7 @@
 # Which sources are worth expediting?
 
+See [external validation, recorded publication times and switching costs](external-results.md) for subsequent checks.
+
 23 December 2026 · Historical replay with simulated delays. We had inspected both datasets previously. All rankings use earlier data only. Each 90-day selection window ends four days before its 90-day test. Test periods do not overlap, though earlier tests can later supply training data. These periods provide limited evidence about other sites or future operation.
 
 ## K04 · Relative improvement and raw savings favor different sources

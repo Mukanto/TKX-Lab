@@ -17,6 +17,10 @@ def command(mode, choose, ask):
         return ["--transfer"], "Transfer"
     if mode == "sources_demo":
         return ["--sources"], "Sources"
+    if mode == "arrivals":
+        path = choose("Hourly arrival log")
+        n = ask() if path else None
+        return (["--arrivals", path, "--days", str(n)], "Arrivals") if n else None
     if mode == "ledger":
         p = choose("Paired forecasts")
         if p:
@@ -93,6 +97,7 @@ def main():
                        ("Test raw savings in later periods · CSV","forward"),
                        ("Scale-free rankings and source links · Example","sources_demo"),
                        ("Scale-free rankings and source links · CSV","sources"),
+                       ("Replay hourly arrivals and polling · CSV","arrivals"),
                        ("Compare measurements and delays","delays"),("Audit paired forecast history","ledger")]:
         b=ttk.Button(box,text=label,command=lambda m=mode:start(m),padding=9)
         buttons.append(b)

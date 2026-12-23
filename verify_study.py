@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 
+from arrivals import audit_arrivals
 from engine import digest
 from sources import run_sources
 
@@ -25,6 +26,10 @@ def summarize(data):
         rows.append(row)
     return dict(sha256=data["sha256"], days=data["days"], folds=rows,
                 passed={key: data[key]["passed"] for key in ("direct", "peer", "pool")})
+
+
+def access_summary(data):
+    return {k: v for k, v in data.items() if k not in ("file", "version")}
 
 
 def compare(expected, actual, path="study"):
@@ -49,13 +54,21 @@ def main():
     parser.add_argument("panel", type=Path, nargs="+")
     args = parser.parse_args()
     refs = json.loads(REFERENCE.read_text(encoding="utf-8"))
+    access = json.loads(REFERENCE.with_name("access-reference.json").read_text(encoding="utf-8"))
     for path in args.panel:
         checksum = digest(path)
+        if checksum == access["hourly"]["sha256"]:
+            compare(access["hourly"], access_summary(audit_arrivals(path)), "AGWS")
+            print("AGWS hourly replay and delivery sensitivity matched.")
+            continue
         name = next((key for key, ref in refs.items() if checksum == ref["sha256"]), None)
         if name is None:
             parser.error(f"Unrecognized input SHA-256 for {path}. Use tkx.py --sources for new data.")
         expected = refs[name]
-        compare(expected, summarize(run_sources(path, expected["days"])), name)
+        data = run_sources(path, expected["days"])
+        compare(expected, summarize(data), name)
+        switches = data["switching"]
+        compare(access["switching"][name], {k: v for k, v in switches.items() if k != "rows"}, name)
         print(f"{name} matched all {len(expected['folds'])} published folds.")
 
 

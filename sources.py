@@ -168,6 +168,29 @@ def peer_test(x, train, test, selected, *, unrestricted=False):
                 zero_own=sum(e["own_mae"]+e["fresh_mae"] == 0 for e in edges))
 
 
+def switching(folds):
+    """Compare reranking to a frozen first list. Use stable order for equal sets."""
+    initial = sorted(folds[0]["selection"]["selected"])
+    previous = set(initial)
+    rows = []
+    for fold in folds[1:]:
+        current = set(fold["selection"]["selected"])
+        scores = fold["direct"]["test_scores"]
+        fixed = sum(scores[i] for i in initial)
+        rolling = sum(scores[i] for i in sorted(current))
+        rows.append(dict(start=fold["start"], activated=sorted(current - previous),
+                         advantage=(rolling - fixed) / len(initial)))
+        previous = current
+    activations = sum(len(row["activated"]) for row in rows)
+    total = sum(row["advantage"] for row in rows)
+    return dict(initial=initial, rows=rows, activations=activations,
+                wins=sum(row["advantage"] > 0 for row in rows),
+                ties=sum(row["advantage"] == 0 for row in rows),
+                losses=sum(row["advantage"] < 0 for row in rows),
+                mean=total/len(rows) if rows else None,
+                break_even=total*len(initial)/activations if activations else None)
+
+
 def evaluate(stamps, names, x, days=90):
     if len(names) < 2:
         raise ValueError("Cross-target analysis needs at least two channels.")
@@ -190,7 +213,7 @@ def evaluate(stamps, names, x, days=90):
     peer = evidence([r["peer"]["contrast"] for r in folds], "peer")
     pool = evidence([r["pool"]["contrast"] for r in folds], "peer")
     return dict(version=VERSION, names=names, days=days, budget=k, lag_hours=24, folds=folds,
-                direct=direct, peer=peer, means=means, pool=pool,
+                direct=direct, peer=peer, means=means, pool=pool, switching=switching(folds),
                 hits=sum(r["direct"]["hits"] for r in folds),
                 incremental=float(np.mean([r["peer"]["incremental"] for r in folds])),
                 versus_own=float(np.mean([r["peer"]["versus_own"] for r in folds])))

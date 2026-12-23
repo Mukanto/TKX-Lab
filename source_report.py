@@ -42,6 +42,19 @@ def source_report(data):
          num(f["direct"]["contrast"]), f'{f["direct"]["hits"]}/{k}',
          num(f["peer"]["contrast"]), num(f["pool"]["contrast"])] for f in folds])
 
+    switches = data["switching"]
+    first = ", ".join(names[i] for i in switches["initial"])
+    if switches["rows"]:
+        ceiling = num(switches["break_even"]) if switches["activations"] else "undefined"
+        stability = f"""<p>Keep the first list ({first}) as a control. Across later periods the rolling
+        list won {switches['wins']}, tied {switches['ties']} and lost {switches['losses']}.
+        Mean score difference {num(switches['mean'])}. New activations {switches['activations']}.</p>
+        <p>Break-even penalty per activation in summed score units {ceiling}. A negative value means
+        the rolling list lost even before switching costs. This assumes equal slot value and excludes
+        recurring fees. It cannot be converted to money without an explicit valuation.</p>"""
+    else:
+        stability = "<p>At least two periods are required.</p>"
+
     comparisons = []
     details = []
     for key, label in (("peer", "Shortlist"), ("pool", "Any source · exploratory")):
@@ -91,6 +104,7 @@ in each test period. Fleet savings divide total raw error savings by all channel
 that column when units are comparable.</p>
 <details open><summary>{data['hits']} of {n*k} selected slots also ranked in the later top {k}</summary>
 {history}</details></section>
+<section><h2>Is it worth changing the list? · Exploratory</h2>{stability}</section>
 <section><h2>Does a timely source help other targets?</h2>
 <p>Each remaining target uses one source chosen on training residuals. Compare the model with a timely
 source against both a model with delayed source data and one using only target history and calendar.

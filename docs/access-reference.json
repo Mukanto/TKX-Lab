@@ -1,0 +1,231 @@
+{
+  "hourly": {
+    "names": [
+      "Solar",
+      "Wind Offshore",
+      "Wind Onshore"
+    ],
+    "start": "2025-10-03",
+    "end": "2025-12-31",
+    "days": 90,
+    "excluded": [
+      [
+        "2025-10-10",
+        "incomplete targets"
+      ],
+      [
+        "2025-12-26",
+        "incomplete targets"
+      ]
+    ],
+    "targets": 6336,
+    "cost_per_request": null,
+    "transport_seconds": 0,
+    "advance_seconds": 0,
+    "scenarios": {
+      "immediate": {
+        "mae": [
+          427.36979166666674,
+          2718.079533617424,
+          2267.834763020833
+        ],
+        "different_inputs": 339
+      },
+      "recorded": {
+        "mae": [
+          427.37760416666674,
+          2721.3935191761366,
+          2274.170027935606
+        ],
+        "different_inputs": 0
+      },
+      "delay_24h": {
+        "mae": [
+          475.18181818181824,
+          3093.412316998106,
+          2592.163523910985
+        ],
+        "different_inputs": 5991
+      },
+      "poll_5m": {
+        "calls_per_day": 288,
+        "calls_30d": 8640,
+        "cost_30d": null,
+        "median_extra_minutes": 1.6333333333333333,
+        "p95_extra_minutes": 1.65,
+        "mae": [
+          427.37760416666674,
+          2721.3935191761366,
+          2274.170027935606
+        ],
+        "different_inputs": 0
+      },
+      "poll_15m": {
+        "calls_per_day": 96,
+        "calls_30d": 2880,
+        "cost_30d": null,
+        "median_extra_minutes": 1.6333333333333333,
+        "p95_extra_minutes": 1.65,
+        "mae": [
+          427.37760416666674,
+          2721.3935191761366,
+          2274.170027935606
+        ],
+        "different_inputs": 0
+      },
+      "poll_60m": {
+        "calls_per_day": 24,
+        "calls_30d": 720,
+        "cost_30d": null,
+        "median_extra_minutes": 1.6333333333333333,
+        "p95_extra_minutes": 1.65,
+        "mae": [
+          427.37760416666674,
+          2721.3935191761366,
+          2274.170027935606
+        ],
+        "different_inputs": 0
+      }
+    },
+    "missing_cells": 42,
+    "minutes": {
+      "Solar": {
+        "median": 118.35,
+        "p95": 118.38333333333334,
+        "p99": 118.4,
+        "max": 113440.38333333333
+      },
+      "Wind Offshore": {
+        "median": 118.35,
+        "p95": 118.38333333333334,
+        "p99": 118.4,
+        "max": 113440.38333333333
+      },
+      "Wind Onshore": {
+        "median": 118.35,
+        "p95": 118.38333333333334,
+        "p99": 118.4,
+        "max": 113440.38333333333
+      }
+    },
+    "timing_check": [
+      {
+        "advance_seconds": 0,
+        "interval_minutes": 5,
+        "different_inputs": 264,
+        "mae": [
+          427.37760416666674,
+          2728.9763264678036,
+          2279.091307291666
+        ]
+      },
+      {
+        "advance_seconds": 0,
+        "interval_minutes": 15,
+        "different_inputs": 264,
+        "mae": [
+          427.37760416666674,
+          2728.9763264678036,
+          2279.091307291666
+        ]
+      },
+      {
+        "advance_seconds": 0,
+        "interval_minutes": 60,
+        "different_inputs": 264,
+        "mae": [
+          427.37760416666674,
+          2728.9763264678036,
+          2279.091307291666
+        ]
+      },
+      {
+        "advance_seconds": 60,
+        "interval_minutes": 5,
+        "different_inputs": 0,
+        "mae": [
+          427.37760416666674,
+          2721.3935191761366,
+          2274.170027935606
+        ]
+      },
+      {
+        "advance_seconds": 60,
+        "interval_minutes": 15,
+        "different_inputs": 0,
+        "mae": [
+          427.37760416666674,
+          2721.3935191761366,
+          2274.170027935606
+        ]
+      },
+      {
+        "advance_seconds": 60,
+        "interval_minutes": 60,
+        "different_inputs": 0,
+        "mae": [
+          427.37760416666674,
+          2721.3935191761366,
+          2274.170027935606
+        ]
+      }
+    ],
+    "sha256": "649cb6bba586e2a18b98d234b2900db3f53830f621f1761092b2ec814fb768db",
+    "later_versions": 0,
+    "first_releases": 26238
+  },
+  "switching": {
+    "ECL": {
+      "initial": [
+        81,
+        103,
+        126,
+        127,
+        129
+      ],
+      "activations": 17,
+      "wins": 9,
+      "ties": 0,
+      "losses": 0,
+      "mean": 0.03765724598996703,
+      "break_even": 0.09968094526755979
+    },
+    "ETTh2": {
+      "initial": [
+        6
+      ],
+      "activations": 2,
+      "wins": 0,
+      "ties": 4,
+      "losses": 1,
+      "mean": -0.019251992884010707,
+      "break_even": -0.04812998221002677
+    },
+    "OPSD": {
+      "initial": [
+        1,
+        4,
+        5,
+        7,
+        11
+      ],
+      "activations": 33,
+      "wins": 8,
+      "ties": 0,
+      "losses": 5,
+      "mean": 0.0007477528803199561,
+      "break_even": 0.0014728465824483984
+    },
+    "WTH": {
+      "initial": [
+        6
+      ],
+      "activations": 4,
+      "wins": 0,
+      "ties": 11,
+      "losses": 2,
+      "mean": -0.005337314050363065,
+      "break_even": -0.017346270663679962
+    }
+  }
+}
