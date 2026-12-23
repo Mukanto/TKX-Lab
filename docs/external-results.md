@@ -73,6 +73,14 @@ One AGWS request covers all three channels. Polling the full shared feed every 5
 
 All ideal schedules include the issue time, so their equality follows from the grid. A response even one second late can miss that deadline. Starting early worked on these dates. It could miss newer data at other sites. Evaluate polling phase and actual receipt times before increasing frequency. These results apply to a single daily forecast, with no test of intraday decisions.
 
+### Live observation on 23 December 2026
+
+The bounded K09 observation **did not detect a new publication**. We issued 14 queries five seconds apart from 13:59:55 through 14:01:00 UTC, inclusive. Every response contained three rows with the latest publication at 13:30:13 UTC. The last response completed at 14:01:00.501 UTC on the client. The query window included publications since 13:25 UTC. No estimate of the new release's initial delivery time can be obtained from this minute. This does not establish an outage.
+
+Three separate exploratory six-hour queries sent at 14:01:07, 14:02:00 and 14:02:53 UTC also returned the same latest publication. The final response completed at 14:02:53.930. We did not observe a transition. Later publication, API visibility and ingestion lag cannot be distinguished by these queries.
+
+An earlier six-hour sample requested at 13:48:17.942 UTC completed at 13:48:18.689. Its latest publication was 13:30:13. This measures receipt of a historical response. Elapsed HTTP time, age of the newest data and delay from the end of generation are three different quantities. The client clock was not independently calibrated.
+
 ## Reproduction
 
 Open Power System Data. 2020. [Data Package Time series, version 2020-10-06](https://doi.org/10.25832/time_series/2020-10-06). Primary sources are listed by OPSD. We used the [hourly CSV](https://data.open-power-system-data.org/time_series/2020-10-06/time_series_60min_singleindex.csv) with ENTSO-E Transparency demand, complete national columns only. We shifted interval starts forward one hour. The raw SHA-256 was `6a7f2bc571314cbf9c321cc03437691cd4be95c3a6f075e60ff99e8035c704c8`. WTH.csv came from an existing local archive, SHA-256 `153fead3ea2a83dc5c4127d3994af6b167322f6f5e292c99491f43a2caf14cd4`. Raw data are excluded.
