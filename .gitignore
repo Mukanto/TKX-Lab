@@ -1,0 +1,20 @@
+# Only version distribution files. Local research, captured data and generated reports stay out.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/*.py
+!/*.cmd
+!/*.cjs
+!/rapor.html
+!/README.md
+!/gereksinimler.txt
+!/docs/
+!/ornek/
+**/__pycache__/
+*.pyc
+.env*
+*.zip
+*.csv
+!/ornek/tahmin.csv
+!/ornek/gercek.csv

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>TKX • Tahmin denetimi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#162f33;font:15px/1.5 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103638;color:white}nav,main{max-width:1210px;margin:auto;padding:0 32px}nav,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{min-height:65px}nav b{letter-spacing:2px}nav span{color:#aed3c8}main{padding-top:28px;padding-bottom:56px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-1px}h2{font-size:19px;letter-spacing:-.35px}small,.sub{color:#516769;font-size:13px}label,summary{font-weight:600}select,button,input{font:inherit;padding:9px 12px;border:1px solid #cbd5d2;border-radius:7px;background:white;color:inherit;max-width:100%}select,button,summary{cursor:pointer}button:hover{border-color:#007461}button.on,.solid{background:#00675a;color:white;border-color:#00675a}.card,.banner{background:white;border:1px solid #dfe5e0;border-radius:13px;padding:21px;margin-top:18px}.banner{background:#e1f2eb;border:1px solid #badccf}.banner.flip{background:#fff0db;border-color:#ebce9e}.banner p{margin:5px 0}.banner b{font-size:22px}#delays{display:flex;gap:5px;flex-wrap:wrap}#delays button{padding:7px 13px}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.grid>*{min-width:0}.cols{display:flex;flex-wrap:wrap;gap:16px}.cols select{display:block;margin-top:5px}.num{font-size:28px;font-weight:600;display:block}.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.mark{color:#006b60}.amber{color:#a85017}svg{width:100%;display:block}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}td,th{padding:10px;border-bottom:1px solid #e4e9e7;white-space:nowrap}th{font-size:12px;color:#506668;background:#f8faf8;position:sticky;top:0}td:first-child,th:first-child{text-align:left}tr.chosen{background:#ecf7f1}.scroll{overflow:auto;max-height:320px;margin:12px 0}details{margin:15px 0}details p,details li{max-width:88ch;margin-top:9px}code{overflow-wrap:anywhere}#status{font-weight:600}.tag{display:inline-block;padding:3px 8px;background:#e6efed;color:#245956;border-radius:5px;font-size:12px}.sp{margin:10px 0}.legend{font-size:13px;display:flex;gap:20px}.legend b:before{content:'● ';font-size:15px}.actions{justify-content:flex-start}.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}input[type=checkbox]{width:17px;height:17px;accent-color:#00675a;vertical-align:middle}footer{margin-top:22px;color:#486564}
+@media(max-width:840px){.grid{display:block}main,nav{padding-left:15px;padding-right:15px}.card,.banner{padding:14px}nav{padding-block:12px}.num{font-size:22px}.numbers{font-size:12px}.cols{gap:8px}.cols label{width:100%}select{width:100%}#delays button{padding:6px 9px}input[type=search]{width:100%}}
+</style>
+<header><nav><b>TKX <span> / </span> LAB</b><span>Yerel inceleme &nbsp; · &nbsp; Tahmin denetimi</span></nav></header>
+<main>
+<div class="line"><h1>Gecikme model seçimini etkiliyor mu?</h1><select aria-label="Veri kümesi" id="set"></select></div>
+<p class="sub" id="period"></p>
+<section class="card line"><div class="cols"><label>Birinci yöntem<select id="a"></select></label><label>İkinci yöntem<select id="b"></select></label></div><div><b>Ölçümün erişim gecikmesi</b><div class="sp" id="delays"></div></div></section>
+<section class="banner" id="verdict" aria-live="polite"></section>
+<div class="grid">
+<section class="card"><div class="line"><h2>Ortalama mutlak hata</h2><select id="chart" aria-label="Grafik"><option>Gecikmeye göre</option><option>Güne göre</option><option>Tahmin saatine göre</option></select></div>
+<div class="legend sp"><b class="mark" id="al"></b><b class="amber" id="bl"></b></div><div id="plot"></div><p class="sub" id="axis"></p></section>
+<section class="card"><h2>Tüm yöntemler</h2><p class="sub">Daha düşük hata daha iyi. Aynı hedefler kullanıldı.</p><div id="scores" class="scroll"></div><p id="notes" class="sub"></p></section></div>
+<section class="card" id="halves"></section>
+<section class="card"><div class="line"><h2>Hangi ölçümler kararı değiştiriyor?</h2><span class="tag">Seçilen kanallar zamanında ulaşıyor</span></div>
+<p class="sub sp">Bir satırı işaretleyerek sadece o kanalın gecikmesini kaldırın. Artı değer, zamanında verinin ilk tercihe katkısını gösterir. Etki tüm kanalların ortalamasına dahildir.</p>
+<div class="actions"><button id="best" class="solid">En küçük kümeyi seç</button><button id="clear">Seçimi temizle</button><input type="search" id="search" placeholder="Kanal ara" aria-label="Kanal ara"></div>
+<p id="status" class="sp" aria-live="polite"></p><div id="meters" class="scroll"></div>
+<details><summary>Günlük hata farklarını incele</summary><div class="scroll" id="days"></div></details>
+</section>
+<section class="card"><div class="line"><h2>Geçmişteki benzer olaylar</h2><span class="tag">B · İlk inceleme</span></div><p class="sub sp">Dosyanın tamamında her kanalın kendi içinde en az 6 saat sabit kaldığı ortak dönemler. Saat, süre ve ayın günüyle geçmişteki en yakın dönem eşleştirilir. Bunlar arıza etiketi taşımaz.</p><div id="events" class="scroll"></div></section>
+<section class="card"><details open><summary>Kanıt ve kapsam</summary><p id="scope"></p>
+<p><b>Varsayım</b> · Her gün 23.00'te sonraki 24 saat tahmin edilir. Saat düğmeleri yapay gecikmedir. Ölçümler kullanılan birimlerde eşit ağırlıkla toplanır. Ölçeği büyük kanallar baskın olabilir. Birimler farklıysa toplam yalnızca teknik bir kontroldür.</p>
+<p><b>Hesap</b> · Son değer, son 28 günde ulaşan en yeni okumadır. Günlük ve haftalık yöntemler aynı saatte ulaşan en son gün veya haftayı kullanır. Haftalık medyan, aynı hafta günü ve saatin en fazla dört örneğinden öğrenilir. Uygun eşleşme yoksa son değere dönülür.</p>
+<p><b>Yorum</b> · En küçük küme yalnızca seçili iki yöntem ve bu tarih aralığı için geçerlidir. Her kanal bağımsız hesaplanır. Tüm hedefler tutulur. Eşit maliyetli kanal sayısı en aza indirilir. Başka aynı büyüklükte çözümler olabilir. Gecikmenin sahada gerçekten yaşandığı ya da müdahalenin ekonomik olduğu sonucuna varılamaz.</p>
+<p class="sub" id="source"></p></details><button id="save">Denetim verisini indir · JSON</button></section>
+<footer>TKX-Lab · Çevrimdışı rapor · Hiçbir veri gönderilmez.</footer></main>
+<script type="application/json" id="data">__RESULTS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), all=JSON.parse($('data').textContent);
+const fmt=(n,d=2)=>n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const table=(headers,rows)=>'<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+const tr=arr=>'<tr>'+arr.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+let ds,a,b,key,live,base,selected,pair,rows;
+const winner=x=>Math.abs(x)<=1e-10?'Eşit':ds.labels[x<0?a:b];
+const gap=(s,i,j)=>s.mean[i]-s.mean[j];
+function start(){
+ ds=all[+$('set').value];base=ds.scenarios[0];key=ds.delays?'file':'12';
+ for(const id of ['a','b'])$(id).replaceChildren(...ds.labels.map((v,i)=>new Option(v,i)));
+ $('a').value='1';$('b').value='2';$('search').value='';
+ $('period').textContent=ds.dates[0]+' — '+ds.dates.at(-1)+'  ·  '+ds.names.length+' kanal  ·  '+ds.dates.length+' gün  ·  '+fmt(ds.cases,0)+' hedef';
+ $('events').innerHTML=ds.events.length?table(['Başlangıç','Saat','Benzer geçmiş olay','CSV satırı'],ds.events.slice().reverse().map(e=>tr([e.start,e.hours+(e.open?' (açık)':''),e.previous||'—',e.row]))):'Bu dosyada koşulu karşılayan dönem bulunmadı.';
+ $('source').textContent='Sürüm '+ds.version+' · '+ds.file;
+ for(const s of [ds.sha256,ds.delays])if(s){const c=document.createElement('code');c.textContent=' · SHA-256 '+s;$('source').append(c)}
+ render();
+}
+function render(){
+ a=+$('a').value;b=+$('b').value;
+ live=ds.scenarios[key];pair=live.pairs[[a,b].sort().join('-')];selected=new Set(pair.ids);
+ $('delays').replaceChildren(...Object.keys(ds.scenarios).map(k=>{let btn=document.createElement('button');btn.textContent=k==='file'?'Dosyadan':k+' sa';btn.className=k===key?'on':'';btn.setAttribute('aria-pressed',k===key);btn.onclick=()=>{key=k;render()};return btn}));
+ let first=gap(base,a,b),second=gap(live,a,b),changes=pair.state==='flip',tied=pair.state==='tie';
+ let title=tied?'Eşitlik var':changes?'Tercih değişti':'Tercih korundu';
+ let explain=changes?'İlk tercihi geri getirmek için en az <strong>'+pair.ids.length+' kanalın</strong> zamanında ulaşması yeterli.':tied?'Eşitlik durumunda bir kazanan atanmıyor.':'Bu karşılaştırmada sıralamayı geri getirecek bir işlem gerekmiyor.';
+ $('verdict').className='banner '+(changes?'flip':'');
+ $('verdict').innerHTML='<span class="tag">'+(key==='file'?'Girdi dosyasındaki gecikme':'Senaryo · '+key+' saat')+'</span><p><b>'+title+' · '+winner(first)+' → '+winner(second)+'</b></p>'+explain+'<div class="numbers">'+[first,second,pair.fixed*(a<b?1:-1)].map((v,i)=>'<div>'+['Zamanında','Seçili gecikme','En küçük müdahale sonrası'][i]+'<span class="num">'+fmt(v,4)+'</span></div>').join('')+'</div><p class="sub">Hata farkı = '+ds.labels[a]+' − '+ds.labels[b]+'. Negatif değer '+ds.labels[a]+' lehine.</p>';
+ $('al').textContent=ds.labels[a];$('bl').textContent=ds.labels[b];
+ $('scores').innerHTML=table(['Yöntem','Zamanında','Senaryo'],ds.labels.map((m,i)=>tr([m,fmt(base.mean[i]),fmt(live.mean[i])])));
+ $('notes').textContent='Birimler ham ölçüm ölçeğinde. Son değere dönüş sayısı '+fmt(live.fallback,0)+'.';
+ $('scope').textContent='Girdi · '+ds.file+' · '+(key==='file'?'Geliş süreleri ayrı dosyadan okundu. Kayıtların doğruluğu kullanıcı beyanına bağlı.':'Gerçekleşen ölçümlere sabit gecikme uygulandı. Bağımsız bir geliş kaydı kullanılmadı.');
+ $('best').disabled=!changes;
+ $('days').innerHTML=table(['Tarih',ds.labels[a],ds.labels[b],'Fark'],ds.dates.map((x,i)=>tr([x,fmt(live.daily[a][i]),fmt(live.daily[b][i]),fmt(live.daily[a][i]-live.daily[b][i])])));
+ rows=ds.names.map((s,i)=>{let p=base.losses[a][i]-base.losses[b][i],q=live.losses[a][i]-live.losses[b][i];return {s,i,p,q,g:(p-q)*Math.sign(first)/ds.names.length}}).sort((x,y)=>y.g-x.g);
+ const mid=Math.floor(ds.dates.length/2);
+ $('halves').hidden=!mid;
+ if(mid){
+   const avg=(s,l,r)=>s.daily[a].slice(l,r).reduce((sum,v,i)=>sum+v-s.daily[b][l+i],0)/(r-l);
+   const windows=[[0,mid],[mid,ds.dates.length]].map(([l,r])=>[ds.dates[l]+' — '+ds.dates[r-1],avg(base,l,r),avg(live,l,r)]);
+   const stable=windows.every(([date,p,q])=>winner(p)===winner(first)&&winner(q)===winner(second));
+   $('halves').innerHTML='<div class="line"><h2>Karar iki dönemde de geçerli mi?</h2><b class="'+(stable?'mark':'amber')+'">'+(stable?'İki yarı da genel sonuçla uyumlu':'Sonuç döneme duyarlı')+'</b></div><div class="scroll">'+table(['Dönem','Fark · zamanında','Fark · senaryo','Tercih'],windows.map(([date,p,q])=>tr([date,fmt(p,4),fmt(q,4),winner(p)+' → '+winner(q)])))+'</div><p class="sub">Aynı dönem ikiye bölünerek tekrar incelendi. Bu kontrol gelecek dönem için güvence vermez.</p>';
+ }
+ chart();meters()
+}
+function chart(){
+ let mode=$('chart').selectedIndex,ks=Object.keys(ds.scenarios).filter(k=>k!=='file');
+ let points=i=>mode===0?ks.map(k=>ds.scenarios[k].mean[i]):mode===1?live.daily[i]:live.leads[i];
+ let v=[points(a),points(b)],n=v[0].length,lo=Math.min(...v.flat()),hi=Math.max(...v.flat()),pad=(hi-lo)*.13||1;
+ lo=Math.max(0,lo-pad);hi+=pad;let x=i=>85+i*482/Math.max(1,n-1),y=h=>218-194*(h-lo)/(hi-lo);
+ let svg='<svg role="img" aria-label="İki yöntemin mutlak hataları" viewBox="0 0 600 263" font-size="13" fill="#526a6d">';
+ for(let j=0;j<5;j++){let r=lo+(hi-lo)*j/4;svg+='<path stroke="#dce5e4" d="M85 '+y(r)+' H567"/><text x="75" y="'+(y(r)+4)+'" text-anchor="end">'+fmt(r)+'</text>'}
+ for(let i=0;i<n;i++){
+ if(!mode&&ks[i]===key)svg+='<path stroke="#516769" stroke-dasharray="4" d="M'+x(i)+' 18 V222"/>';
+ if(!mode||i===n-1||(i%Math.ceil(n/6)===0&&n-1-i>=Math.ceil(n/10)))svg+='<text x="'+x(i)+'" y="246" text-anchor="middle">'+(mode===0?ks[i]+' sa':mode===1?ds.dates[i].slice(5):i+1)+'</text>'}
+ v.forEach((line,j)=>{let color=j?'#b35920':'#007567';svg+='<polyline stroke="'+color+'" stroke-width="2.8" stroke-linejoin="round" fill="none" points="'+line.map((m,i)=>x(i)+','+y(m)).join(' ')+'"/>';line.forEach((m,i)=>svg+='<circle cx="'+x(i)+'" cy="'+y(m)+'" r="'+(n>30?2:4)+'" fill="'+color+'"><title>'+ds.labels[j]+' · '+(mode===1?ds.dates[i]:mode===0?ks[i]+' sa':i+1)+' · '+fmt(m,5)+'</title></circle>')});
+ $('plot').innerHTML=svg+'</svg>';$('axis').textContent=['Sabit gecikme senaryoları • Aralıklar eşit ölçekli değildir.','Seçili senaryoda takvim günü • Ay ve gün','Seçili senaryoda tahmin ufku • 1–24 saat'][mode]
+}
+function summary(){
+ let g=rows.reduce((s,r)=>s+(selected.has(r.i)?r.p:r.q),0)/rows.length;
+ $('status').textContent=selected.size+' / '+rows.length+' kanal seçildi · Fark '+fmt(g,5)+' · '+winner(g)
+}
+function meters(){
+ let q=$('search').value.toLowerCase();
+ $('meters').innerHTML=table(['Zamanında getir','Fark · zamanında','Fark · senaryo','Katkı'],rows.filter(r=>r.s.toLowerCase().includes(q)).map(r=>'<tr class="'+(selected.has(r.i)?'chosen':'')+'"><td><label><input type="checkbox" value="'+r.i+'" '+(selected.has(r.i)?'checked':'')+'> '+escapeText(r.s)+'</label></td><td>'+fmt(r.p,3)+'</td><td>'+fmt(r.q,3)+'</td><td>'+fmt(r.g,5)+'</td></tr>'));summary()
+}
+$('meters').onchange=e=>{let i=+e.target.value;e.target.checked?selected.add(i):selected.delete(i);e.target.closest('tr').classList.toggle('chosen',e.target.checked);summary()};
+$('best').onclick=()=>{selected=new Set(pair.ids);$('search').value='';meters()};
+$('clear').onclick=()=>{selected.clear();meters()};$('search').oninput=meters;
+$('set').replaceChildren(...all.map((x,i)=>new Option(x.file,i)));$('set').onchange=start;
+for(let id of ['a','b'])$(id).onchange=()=>{let other=id==='a'?'b':'a';if($(id).value===$(other).value)$(other).value=(+$(id).value+1)%ds.labels.length;render()};
+$('chart').onchange=chart;
+$('save').onclick=()=>{let a1=document.createElement('a');a1.href=URL.createObjectURL(new Blob([JSON.stringify({report:ds,scenario:key,comparison:[a,b],selected:[...selected].map(i=>ds.names[i])})],{type:'application/json'}));a1.download='tkx-denetim.json';a1.click();setTimeout(()=>URL.revokeObjectURL(a1.href),1000)};
+start();
+</script></html>
