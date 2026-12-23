@@ -1,0 +1,12 @@
+{"scheduled":1000,"sent":1000.1,"received":1001,"status":200,"published":990,"reports":{"north":990,"south":925,"east":985,"west":895},"cohort":["north","south","east","west"]}
+{"scheduled":1030,"sent":1030.1,"received":1031,"status":200,"published":1020,"reports":{"north":1020,"south":955,"east":985,"west":1005}}
+{"scheduled":1060,"sent":1060.1,"received":1061,"status":200,"published":1050,"reports":{"north":1050,"south":985,"east":985,"west":1035}}
+{"scheduled":1090,"sent":1090.1,"received":1091,"status":200,"published":1080,"reports":{"north":1080,"south":1015,"east":985,"west":1065}}
+{"scheduled":1120,"sent":1120.1,"received":1121,"status":200,"published":1110,"reports":{"north":1110,"south":1045,"east":1105,"west":1015}}
+{"scheduled":1150,"sent":1150.1,"received":1151,"status":200,"published":1140,"reports":{"north":1140,"south":1075,"east":1105,"west":1045}}
+{"scheduled":1180,"sent":1180.1,"received":1181,"status":200,"published":1170,"reports":{"north":1170,"south":1105,"east":1105,"west":1155}}
+{"scheduled":1210,"sent":1210.1,"received":1211,"status":200,"published":1200,"reports":{"north":1200,"south":1135,"east":1105,"west":1185}}
+{"scheduled":1240,"sent":1240.1,"received":1241,"status":200,"published":1230,"reports":{"north":1230,"south":1165,"east":1225,"west":1215}}
+{"scheduled":1270,"sent":1270.1,"received":1271,"status":200,"published":1260,"reports":{"north":1260,"south":1195,"east":1225,"west":1245}}
+{"scheduled":1300,"sent":1300.1,"received":1301,"status":200,"published":1290,"reports":{"north":1290,"south":1225,"east":1225,"west":1275}}
+{"scheduled":1330,"sent":1330.1,"received":1331,"status":200,"published":1320,"reports":{"north":1320,"south":1255,"east":1225,"west":1305}}

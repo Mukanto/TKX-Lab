@@ -34,3 +34,11 @@ jobs:
       - run: python poll_guard.py examples/frequency.jsonl --expect 48 --max-age 180 --max-calls 28
       - run: python verify_guard.py
       - run: node test_guard.cjs
+      - name: Verify that the synthetic shared feed blocks a false pass
+        shell: bash
+        run: |
+          rc=0
+          python shared_feed.py examples/shared.jsonl --expect 12 --max-age 120 --max-calls 7 || rc=$?
+          test "$rc" -eq 1
+          node test_shared.cjs
+      - run: python verify_feeds.py

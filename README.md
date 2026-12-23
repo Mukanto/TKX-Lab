@@ -1,8 +1,18 @@
-# TKX-Lab 0.7.0
+# TKX-Lab 0.8.0
 
 Can you reduce API calls without letting a decision use stale data? TKX-Lab replays a dense request log, removes one reply at a time and checks every decision against your age limit and call budget. It can sometimes prove the minimum worst-case call count on a trace. The forecasting tools also measure which inputs matter when readings arrive late.
 
-## Try the polling check
+## When one response contains many items
+
+Does a fresh file hide stale station or device reports? Compare every item with dense polling under the same lost reply. Inspect affected items and the minimum deterioration at each fixed call budget. [Shared feed guide](docs/shared-feed.md) · [Cross-service results](docs/feed-results.md)
+
+```sh
+python shared_feed.py examples/shared.jsonl --expect 12 --max-age 120 --max-calls 7
+```
+
+On Windows, **Shared.cmd** opens the example in a new report folder. This synthetic example **intentionally exits 1**. The file passes, but some items fail. Open `reports/Shared.html` and try the budget slider. The check runs offline using the Python 3.11+ standard library.
+
+## Try the single-clock polling check
 
 **Windows** · Double-click **Guard.cmd** to open an interactive offline example. Python 3.11+ is sufficient for this check. No API keys, network requests or pip packages are needed.
 

@@ -1,0 +1,1074 @@
+{
+  "goes": {
+    "relative": [
+      [
+        270.0,
+        1
+      ],
+      [
+        270.0,
+        2
+      ],
+      [
+        270.0,
+        3
+      ],
+      [
+        270.0,
+        4
+      ],
+      [
+        330.0,
+        5
+      ],
+      [
+        330.0,
+        6
+      ],
+      [
+        330.0,
+        7
+      ],
+      [
+        330.0,
+        8
+      ],
+      [
+        330.0,
+        9
+      ],
+      [
+        270.0,
+        10
+      ],
+      [
+        270.0,
+        11
+      ],
+      [
+        270.0,
+        12
+      ]
+    ],
+    "result": {
+      "verdict": "TRACE_LIMIT",
+      "slots": 12,
+      "valid": 12,
+      "observations": 11,
+      "max_age": 300,
+      "budget": 7,
+      "calls": 12,
+      "worst_calls": 12,
+      "peak": 390.0,
+      "at_risk": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "fixed_calls": null,
+      "floor": null,
+      "certified": false,
+      "periodic_pass": [],
+      "bursts": 10,
+      "burst_misses": 10,
+      "burst_example": {
+        "lost": [
+          2,
+          3
+        ],
+        "calls": 12,
+        "misses": [
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    }
+  },
+  "bikes": {
+    "relative": [
+      [
+        159,
+        1
+      ],
+      [
+        219,
+        2
+      ],
+      [
+        158,
+        3
+      ],
+      [
+        218,
+        4
+      ],
+      [
+        157,
+        5
+      ],
+      [
+        217,
+        6
+      ],
+      [
+        155,
+        7
+      ],
+      [
+        215,
+        8
+      ],
+      [
+        154,
+        9
+      ],
+      [
+        156,
+        10
+      ],
+      [
+        152,
+        11
+      ],
+      [
+        212,
+        12
+      ]
+    ],
+    "result": {
+      "verdict": "PASS",
+      "slots": 12,
+      "valid": 12,
+      "observations": 7,
+      "max_age": 300,
+      "budget": 7,
+      "calls": 6,
+      "worst_calls": 7,
+      "peak": 279,
+      "at_risk": [],
+      "fixed_calls": 11,
+      "floor": 6,
+      "certified": false,
+      "periodic_pass": [],
+      "bursts": 5,
+      "burst_misses": 5,
+      "burst_example": {
+        "lost": [
+          3,
+          4
+        ],
+        "calls": 7,
+        "misses": [
+          4
+        ]
+      }
+    }
+  },
+  "freq": {
+    "relative": [
+      [
+        75.0,
+        1
+      ],
+      [
+        105.0,
+        2
+      ],
+      [
+        135.0,
+        3
+      ],
+      [
+        165.0,
+        4
+      ],
+      [
+        75.0,
+        5
+      ],
+      [
+        105.0,
+        6
+      ],
+      [
+        135.0,
+        7
+      ],
+      [
+        165.0,
+        8
+      ],
+      [
+        75.0,
+        9
+      ],
+      [
+        105.0,
+        10
+      ],
+      [
+        135.0,
+        11
+      ],
+      [
+        165.0,
+        12
+      ],
+      [
+        75.0,
+        13
+      ],
+      [
+        105.0,
+        14
+      ],
+      [
+        135.0,
+        15
+      ],
+      [
+        165.0,
+        16
+      ],
+      [
+        75.0,
+        17
+      ],
+      [
+        105.0,
+        18
+      ],
+      [
+        135.0,
+        19
+      ],
+      [
+        165.0,
+        20
+      ],
+      [
+        75.0,
+        21
+      ],
+      [
+        105.0,
+        22
+      ],
+      [
+        135.0,
+        23
+      ],
+      [
+        165.0,
+        24
+      ]
+    ],
+    "result": {
+      "verdict": "TRACE_LIMIT",
+      "slots": 24,
+      "valid": 24,
+      "observations": 6,
+      "max_age": 180,
+      "budget": 14,
+      "calls": 12,
+      "worst_calls": 13,
+      "peak": 195.0,
+      "at_risk": [
+        5,
+        9,
+        13,
+        17,
+        21
+      ],
+      "fixed_calls": null,
+      "floor": 7,
+      "certified": false,
+      "periodic_pass": [],
+      "bursts": 10,
+      "burst_misses": 10,
+      "burst_example": {
+        "lost": [
+          4,
+          5
+        ],
+        "calls": 13,
+        "misses": [
+          5
+        ]
+      }
+    }
+  },
+  "file": {
+    "relative": [
+      [
+        108,
+        1
+      ],
+      [
+        108,
+        2
+      ],
+      [
+        108,
+        3
+      ],
+      [
+        108,
+        4
+      ],
+      [
+        108,
+        5
+      ],
+      [
+        108,
+        6
+      ],
+      [
+        108,
+        7
+      ],
+      [
+        108,
+        8
+      ],
+      [
+        108,
+        9
+      ],
+      [
+        108,
+        10
+      ],
+      [
+        108,
+        11
+      ],
+      [
+        108,
+        12
+      ]
+    ],
+    "result": {
+      "verdict": "PASS",
+      "slots": 12,
+      "valid": 12,
+      "observations": 12,
+      "max_age": 300,
+      "budget": 7,
+      "calls": 4,
+      "worst_calls": 5,
+      "peak": 288,
+      "at_risk": [],
+      "fixed_calls": 6,
+      "floor": 4,
+      "certified": false,
+      "periodic_pass": [
+        [
+          2,
+          1
+        ]
+      ],
+      "bursts": 3,
+      "burst_misses": 3,
+      "burst_example": {
+        "lost": [
+          4,
+          5
+        ],
+        "calls": 6,
+        "misses": [
+          5
+        ]
+      }
+    }
+  },
+  "shared": {
+    "cells": 7008,
+    "items": 584,
+    "necessary_intact": 12,
+    "frontier": [
+      {
+        "calls": [],
+        "intact": 6982,
+        "worst": 6982,
+        "lost_reply": null,
+        "example": {
+          "deadline": 1,
+          "item": 1
+        }
+      },
+      {
+        "calls": [
+          10
+        ],
+        "intact": 5437,
+        "worst": 6386,
+        "lost_reply": 10,
+        "example": {
+          "deadline": 2,
+          "item": 1
+        }
+      },
+      {
+        "calls": [
+          4,
+          6
+        ],
+        "intact": 4264,
+        "worst": 4835,
+        "lost_reply": 4,
+        "example": {
+          "deadline": 2,
+          "item": 1
+        }
+      },
+      {
+        "calls": [
+          2,
+          6,
+          10
+        ],
+        "intact": 2329,
+        "worst": 3301,
+        "lost_reply": 6,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          2,
+          4,
+          7,
+          10
+        ],
+        "intact": 1185,
+        "worst": 2134,
+        "lost_reply": 10,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          2,
+          4,
+          6,
+          9,
+          11
+        ],
+        "intact": 805,
+        "worst": 1368,
+        "lost_reply": 2,
+        "example": {
+          "deadline": 2,
+          "item": 1
+        }
+      },
+      {
+        "calls": [
+          2,
+          3,
+          5,
+          7,
+          9,
+          11
+        ],
+        "intact": 616,
+        "worst": 817,
+        "lost_reply": 5,
+        "example": {
+          "deadline": 4,
+          "item": 103
+        }
+      },
+      {
+        "calls": [
+          2,
+          3,
+          4,
+          6,
+          8,
+          10,
+          11
+        ],
+        "intact": 608,
+        "worst": 778,
+        "lost_reply": 8,
+        "example": {
+          "deadline": 5,
+          "item": 88
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          10,
+          11
+        ],
+        "intact": 26,
+        "worst": 236,
+        "lost_reply": 8,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "intact": 17,
+        "worst": 216,
+        "lost_reply": 2,
+        "example": {
+          "deadline": 3,
+          "item": 2
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "intact": 9,
+        "worst": 207,
+        "lost_reply": 7,
+        "example": {
+          "deadline": 6,
+          "item": 18
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "intact": 5,
+        "worst": 190,
+        "lost_reply": 11,
+        "example": {
+          "deadline": 12,
+          "item": 4
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "intact": 0,
+        "worst": 0,
+        "lost_reply": null,
+        "example": null
+      }
+    ],
+    "startup_frontier": [
+      null,
+      null,
+      {
+        "calls": [
+          1,
+          2
+        ],
+        "intact": 4850,
+        "worst": 5443,
+        "lost_reply": 2,
+        "example": {
+          "deadline": 3,
+          "item": 2
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          10
+        ],
+        "intact": 3305,
+        "worst": 4836,
+        "lost_reply": 10,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          5,
+          10
+        ],
+        "intact": 1762,
+        "worst": 3298,
+        "lost_reply": 5,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          4,
+          7,
+          10
+        ],
+        "intact": 603,
+        "worst": 2134,
+        "lost_reply": 10,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          5,
+          6,
+          9,
+          10
+        ],
+        "intact": 583,
+        "worst": 1177,
+        "lost_reply": 6,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          4,
+          6,
+          8,
+          10,
+          11
+        ],
+        "intact": 34,
+        "worst": 792,
+        "lost_reply": 4,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          10,
+          11
+        ],
+        "intact": 26,
+        "worst": 236,
+        "lost_reply": 8,
+        "example": {
+          "deadline": 3,
+          "item": 43
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "intact": 17,
+        "worst": 216,
+        "lost_reply": 2,
+        "example": {
+          "deadline": 3,
+          "item": 2
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "intact": 9,
+        "worst": 207,
+        "lost_reply": 7,
+        "example": {
+          "deadline": 6,
+          "item": 18
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "intact": 5,
+        "worst": 190,
+        "lost_reply": 11,
+        "example": {
+          "deadline": 12,
+          "item": 4
+        }
+      },
+      {
+        "calls": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "intact": 0,
+        "worst": 0,
+        "lost_reply": null,
+        "example": null
+      }
+    ],
+    "intact": {
+      "calls": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "added": 812,
+      "dense_stale": 26,
+      "timeline": [
+        {
+          "file_fresh": true,
+          "dense_stale": 2,
+          "stale": 2,
+          "added": 0
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 3,
+          "stale": 13,
+          "added": 10
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 2,
+          "stale": 209,
+          "added": 207
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 1,
+          "stale": 1,
+          "added": 0
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 0,
+          "stale": 7,
+          "added": 7
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 1,
+          "stale": 169,
+          "added": 168
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 2,
+          "stale": 2,
+          "added": 0
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 2,
+          "stale": 6,
+          "added": 4
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 3,
+          "stale": 222,
+          "added": 219
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 4,
+          "stale": 4,
+          "added": 0
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 3,
+          "stale": 10,
+          "added": 7
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 3,
+          "stale": 193,
+          "added": 190
+        }
+      ]
+    },
+    "worst": {
+      "calls": [
+        1,
+        4,
+        5,
+        8,
+        11
+      ],
+      "added": 1216,
+      "dense_stale": 31,
+      "timeline": [
+        {
+          "file_fresh": true,
+          "dense_stale": 2,
+          "stale": 2,
+          "added": 0
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 3,
+          "stale": 13,
+          "added": 10
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 2,
+          "stale": 209,
+          "added": 207
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 8,
+          "stale": 583,
+          "added": 575
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 0,
+          "stale": 0,
+          "added": 0
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 1,
+          "stale": 5,
+          "added": 4
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 2,
+          "stale": 205,
+          "added": 203
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 2,
+          "stale": 2,
+          "added": 0
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 3,
+          "stale": 12,
+          "added": 9
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 4,
+          "stale": 207,
+          "added": 203
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 3,
+          "stale": 3,
+          "added": 0
+        },
+        {
+          "file_fresh": true,
+          "dense_stale": 3,
+          "stale": 8,
+          "added": 5
+        }
+      ]
+    }
+  },
+  "groups": {
+    "all": {
+      "1": 582,
+      "0": 26,
+      "3": 571,
+      "2": 10,
+      "7": 375,
+      "6": 199,
+      "4": 8,
+      "12": 182,
+      "14": 393,
+      "8": 7,
+      "15": 1,
+      "28": 372,
+      "24": 204,
+      "16": 7,
+      "30": 1,
+      "48": 164,
+      "56": 415,
+      "32": 4,
+      "112": 377,
+      "96": 198,
+      "120": 2,
+      "64": 5,
+      "192": 180,
+      "224": 396,
+      "240": 2,
+      "128": 4,
+      "448": 362,
+      "384": 210,
+      "256": 9,
+      "768": 189,
+      "896": 377,
+      "512": 14,
+      "1792": 373,
+      "1536": 201,
+      "1024": 7,
+      "3584": 390,
+      "3072": 185,
+      "2048": 5,
+      "3840": 1
+    },
+    "later": {
+      "3": 571,
+      "2": 10,
+      "0": 24,
+      "7": 375,
+      "6": 199,
+      "4": 8,
+      "12": 182,
+      "14": 393,
+      "8": 7,
+      "15": 1,
+      "28": 372,
+      "24": 204,
+      "16": 7,
+      "30": 1,
+      "48": 164,
+      "56": 415,
+      "32": 4,
+      "112": 377,
+      "96": 198,
+      "120": 2,
+      "64": 5,
+      "192": 180,
+      "224": 396,
+      "240": 2,
+      "128": 4,
+      "448": 362,
+      "384": 210,
+      "256": 9,
+      "768": 189,
+      "896": 377,
+      "512": 14,
+      "1792": 373,
+      "1536": 201,
+      "1024": 7,
+      "3584": 390,
+      "3072": 185,
+      "2048": 5,
+      "3840": 1
+    }
+  }
+}
