@@ -31,3 +31,6 @@ jobs:
       - run: node test_access.cjs reports/Receipts.html
       - run: python tkx.py --weekly --synthetic
       - run: node test_weekly.cjs
+      - run: python poll_guard.py examples/frequency.jsonl --expect 48 --max-age 180 --max-calls 28
+      - run: python verify_guard.py
+      - run: node test_guard.cjs

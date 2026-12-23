@@ -1,10 +1,26 @@
-# TKX-Lab 0.6.0
+# TKX-Lab 0.7.0
 
-Which data feeds are worth getting sooner? TKX-Lab replays hourly forecasts with delayed readings, ranks channels using past data and tests those choices on later periods. Reports run locally and include the underlying numbers in JSON.
+Can you reduce API calls without letting a decision use stale data? TKX-Lab replays a dense request log, removes one reply at a time and checks every decision against your age limit and call budget. It can sometimes prove the minimum worst-case call count on a trace. The forecasting tools also measure which inputs matter when readings arrive late.
+
+## Try the polling check
+
+**Windows** · Double-click **Guard.cmd** to open an interactive offline example. Python 3.11+ is sufficient for this check. No API keys, network requests or pip packages are needed.
+
+```sh
+python poll_guard.py examples/frequency.jsonl --expect 48 --max-age 180 --max-calls 28
+```
+
+Open `reports/Guard.html`. Choose **Wait until expiry**, then **Show worst age**. Compare with **One-slot reserve**. The report shows when a lost reply changes the next request. `Guard.json` includes the failure witnesses and the minimum fixed schedule. The command exits with 0 for a pass on this trace, 1 for a blocked change or 2 for an input error. Guard.cmd uses a separate output folder.
+
+The contract starts with an empty cache. A lost first reply leaves the very first deadline unprotected. Every intact deadline and all later deadlines under any one loss must pass. Retained responses are assumed unchanged. Validate on independent traffic before changing a live schedule.
+
+[How to check your own log](docs/poll-guard.md) · [Frozen acceptance test](docs/K19-design.md) · [Results and limits](docs/guard-results.md)
+
+## Forecast studies
 
 [Weekly replication and abstention](docs/weekly-results.md) · [Cost optimization and source reliability](docs/policy-results.md) · [External validation and access costs](docs/external-results.md) · [Initial results](docs/findings.md) · [Source evaluation design](docs/K04-K05-design.md) · [Exploratory follow-up](docs/K06-design.md) · [Optional Truth_Gate checks](docs/truth-gate.md)
 
-## Quick start
+## Forecasting quick start
 
 Use Python 3.11 or later in a virtual environment.
 
@@ -58,6 +74,8 @@ python tkx.py --receipts reports/synthetic-requests.jsonl
 ```
 
 Open `reports/Receipts.html`. Change the request penalty to see the earlier choice and later performance. The JSON preserves the original decision. For real traces, supply one JSON object per scheduled slot. Include `scheduled`, `sent`, `received` and `measured` as Unix seconds, HTTP `status` and response body `bytes`. A skipped slot has null send, receipt and measurement times. Failed attempts have no measurement and still cost a call. The measurement is the newest timestamp returned. Use increasing equally spaced slots in multiples of 16. The four policies retain every first, second, fourth or eighth request. The first half selects a policy and the second half checks it.
+
+For the single-loss check, use a complete dense log with [Poll Guard](docs/poll-guard.md). It accepts lengths other than multiples of 16 and rejects skipped sends.
 
 The optional `python observe_access.py reports/client.jsonl` sends up to 48 public Elexon frequency requests over about twelve minutes. It records local responses and never runs automatically. A later sample will differ. Use a fresh file and review the local trace before sharing it.
 

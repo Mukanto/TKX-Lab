@@ -11,7 +11,7 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 LABELS = ["Last value", "Daily", "Weekly", "Weekly median"]
 DELAYS = (0, 1, 3, 6, 12, 24, 48)
 HISTORY = 28 * 24
