@@ -1,0 +1,9 @@
+# K11 · A bounded client-side access test
+
+23 December 2026. Before the test we made one [system frequency](https://bmrs.elexon.co.uk/api-documentation/endpoint/system/frequency) request to inspect its format and sampling interval. It is excluded. This is a short public API experiment on this client. No operational dispatch decisions, private traffic or paid services.
+
+Record 48 scheduled requests, 15 seconds apart at UTC boundaries. Each asks for the preceding 25 minutes. Record actual request and complete-response times, HTTP status, response body size, latest measurement time and frequency. Failures count against the call budget. Never make up lost slots. Evaluate freshness at the following boundary using only responses completed by then. Use a common first request, then regular subsamples every 1, 2, 4 or 8 slots. Hold the newest received measurement until a newer one arrives.
+
+Use the first 24 decisions for selection and the last 24 as a time-ordered check. Minimize mean age in seconds plus a cost per request divided across decisions. Report the entire cost frontier and use **30 seconds of aggregate age per additional request** as an illustrative trade-off. Break ties in favor of fewer calls. Compare with the least and most frequent schedules on identical deadlines. Treat bytes, calls, latency and freshness separately. Zero initial availability means abstain until all policies are ready. Log any excluded decisions.
+
+Only the dense collection is observed directly. Replaying subsets assumes request timing does not change the returned data or latency. This test measures information age, not forecast error, monetary return or a guaranteed production polling frequency. It complements a separate forecast replay. Do not treat 48 closely spaced calls as independent samples.
