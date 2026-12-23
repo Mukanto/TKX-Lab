@@ -13,11 +13,11 @@ WEATHER = ["Visibility", "DryBulbCelsius", "WetBulbCelsius", "DewPointCelsius",
 SUFFIX = "_load_actual_entsoe_transparency"
 
 
-def demand(path):
+def demand(path, through="2019"):
     frame = pd.read_csv(path, usecols=["utc_timestamp", *(c + SUFFIX for c in COUNTRIES)])
     starts = pd.to_datetime(frame.pop("utc_timestamp"), utc=True)
     frame.index = starts
-    frame = frame.loc["2016":"2019"].rename(columns=lambda s: s.removesuffix(SUFFIX))
+    frame = frame.loc["2016":through].rename(columns=lambda s: s.removesuffix(SUFFIX))
     frame.index = frame.index + pd.Timedelta(hours=1)
     return frame[COUNTRIES]
 

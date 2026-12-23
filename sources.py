@@ -38,7 +38,7 @@ def plan(x, rows, k):
         "selected": sources,
         "raw": ranked(late - timely, k),
         "volume": ranked(np.abs(x[rows]).mean(axis=0), k),
-        "training_scores": ratios.tolist(),
+        "training_scores": ratios.tolist(), "daily_mae": timely.tolist(),
         "zero_train": int(np.sum(late + timely == 0)),
     }
 
@@ -56,7 +56,7 @@ def direct_test(x, rows, selection):
                               for key in ("selected", "raw", "volume")},
         "contrast": means["selected"] - max(means["raw"], means["volume"]),
         "hits": len(set(best).intersection(chosen)),
-        "best": best, "test_scores": scores.tolist(), "zero_test": int(np.sum(late+timely == 0)),
+        "best": best, "test_scores": scores.tolist(), "daily_mae": timely.tolist(), "zero_test": int(np.sum(late+timely == 0)),
     }
 
 
@@ -191,6 +191,73 @@ def switching(folds):
                 break_even=total*len(initial)/activations if activations else None)
 
 
+def weeks(x, rows, start, days, choice):
+    blocks = []
+    for week in range(days // 7):
+        left = start + week*168
+        subset = rows[(rows >= left) & (rows < left+168)]
+        if not len(subset):
+            blocks.append(dict(week=week+1, hours=0, slots=[]))
+            continue
+        late, timely = direct_losses(x, subset)
+        scores = relative(late, timely)
+        best = ranked(scores.round(12), len(choice["selected"]))
+        slots = [dict(source=i, score=float(scores[i]), hit=i in best,
+                      stress=bool(timely[i] > 1.25*choice["daily_mae"][i]))
+                 for i in choice["selected"]]
+        blocks.append(dict(week=week+1, hours=len(subset), slots=slots))
+    return blocks
+
+
+def reliability(folds, prior=()):
+    """Label recurrence using selection lists only. Stress is a retrospective diagnostic."""
+    history = [set(ids) for ids in prior[-2:]]
+    rows, weekly = [], []
+    for fold in folds:
+        choice, direct = fold["selection"], fold["direct"]
+        selected = choice["selected"]
+        if len(history) >= 2:
+            for block in fold["weeks"]:
+                for slot in block["slots"]:
+                    i = slot["source"]
+                    weekly.append(dict(**slot, recurring=i in history[-1] and i in history[-2]))
+            for i in selected:
+                scores = [slot["score"] for b in fold["weeks"] for slot in b["slots"] if slot["source"] == i]
+                rows.append(dict(weekly_losses=sum(v < 0 for v in scores), weeks=len(scores), start=fold["start"], source=i,
+                                 recurring=i in history[-1] and i in history[-2],
+                                 stress=direct["daily_mae"][i] > 1.25*choice["daily_mae"][i],
+                                 hit=i in direct["best"], score=direct["test_scores"][i]))
+        history.append(set(selected))
+
+    def summary(group):
+        n = len(group)
+        hits = sum(r["hit"] for r in group)
+        scores = [r["score"] for r in group]
+        return dict(count=n, hits=hits, hit_rate=hits/n if n else None,
+                    positive=sum(v > 0 for v in scores), negative=sum(v < 0 for v in scores),
+                    mean=sum(scores)/n if n else None, worst=min(scores, default=None))
+
+    groups = {}
+    for key, label in ((True, "recurring"), (False, "other")):
+        group = [r for r in rows if r["recurring"] == key]
+        groups[label] = summary(group)
+        groups[label+"_stress"] = summary([r for r in group if r["stress"]])
+        groups[label+"_normal"] = summary([r for r in group if not r["stress"]])
+    rates = [groups[k]["hit_rate"] for k in ("recurring", "other")]
+    advantage = None if None in rates else rates[0] - rates[1]
+    sources = {str(i): summary([r for r in rows if r["source"] == i])
+               for i in sorted({r["source"] for r in rows})}
+    weeks_summary = dict(all=summary(weekly),
+                         stress=summary([r for r in weekly if r["stress"]]),
+                         normal=summary([r for r in weekly if not r["stress"]]),
+                         recurring=summary([r for r in weekly if r["recurring"]]),
+                         other=summary([r for r in weekly if not r["recurring"]]))
+    good = [r for r in rows if r["score"] > 0 and r["weeks"]]
+    return dict(groups=groups, advantage=advantage, sources=sources, rows=rows,
+                weeks=weeks_summary, positive_slots=len(good),
+                with_reversals=sum(r["weekly_losses"] > 0 for r in good))
+
+
 def evaluate(stamps, names, x, days=90):
     if len(names) < 2:
         raise ValueError("Cross-target analysis needs at least two channels.")
@@ -204,6 +271,7 @@ def evaluate(stamps, names, x, days=90):
             train=str(stamps[left])[:10], train_end=str(stamps[train[-1]])[:10],
             start=str(stamps[right])[:10], end=str(stamps[test[-1]])[:10],
             selection=frozen, direct=direct_test(x, test, frozen),
+            weeks=weeks(x, test, right, days, frozen),
             peer=peer_test(x, train, test, frozen["selected"]),
             pool=peer_test(x, train, test, frozen["selected"], unrestricted=True)))
     means = {key: float(np.mean([r["direct"]["means"][key] for r in folds]))
@@ -214,6 +282,7 @@ def evaluate(stamps, names, x, days=90):
     pool = evidence([r["pool"]["contrast"] for r in folds], "peer")
     return dict(version=VERSION, names=names, days=days, budget=k, lag_hours=24, folds=folds,
                 direct=direct, peer=peer, means=means, pool=pool, switching=switching(folds),
+                reliability=reliability(folds),
                 hits=sum(r["direct"]["hits"] for r in folds),
                 incremental=float(np.mean([r["peer"]["incremental"] for r in folds])),
                 versus_own=float(np.mean([r["peer"]["versus_own"] for r in folds])))

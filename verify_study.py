@@ -5,6 +5,8 @@ import math
 from pathlib import Path
 
 from arrivals import audit_arrivals
+from access import forecast_study
+from reliability_check import extend
 from engine import digest
 from sources import run_sources
 
@@ -49,10 +51,43 @@ def compare(expected, actual, path="study"):
     raise ValueError(f"Reproduction mismatch at {path}")
 
 
+def forecast_summary(data):
+    fields = ("train_frontier", "test_frontier", "selected", "test_best", "regret",
+              "monthly_wins", "stable", "penalty")
+    summary = {k: data[k] for k in fields}
+    for role in ("selection", "evaluation"):
+        block = data[role]
+        summary[role] = {k: block[k] for k in ("sha256", "names", "overall")}
+    later = data["evaluation"]
+    summary["extra_delay"] = later["extra_delay"]
+    summary["without_early_months"] = later["without_early_months"]
+    summary["months"] = [[m["month"], m["observed"], m["scheduled"],
+                          *[p["error"] for p in m["plans"].values()]] for m in later["months"]]
+    return summary
+
+
+def reliability_summary(data):
+    d = data["reliability"]
+    return {k: d[k] for k in ("advantage", "groups", "weeks", "with_reversals", "positive_slots")}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("panel", type=Path, nargs="+")
+    parser.add_argument("panel", type=Path, nargs="*")
+    parser.add_argument("--forecast", type=Path, nargs=2, metavar=("PRIOR", "LATER"))
+    parser.add_argument("--opsd", type=Path, help="Raw OPSD file for the 2020 reliability check")
     args = parser.parse_args()
+    if not (args.panel or args.forecast or args.opsd):
+        parser.error("Choose at least one input.")
+    new = json.loads(REFERENCE.with_name("policy-reference.json").read_text(encoding="utf-8"))
+    if args.forecast:
+        compare(new["forecast"], forecast_summary(forecast_study(*args.forecast, daily_sources=["Solar"])))
+        print("K12 forecast and cost comparisons matched.")
+    if args.opsd:
+        extension = extend(args.opsd)
+        compare(new["extension_sha256"], extension["sha256"])
+        compare(new["OPSD2020"], reliability_summary(extension))
+        print("K13 and K14 matched for OPSD 2020.")
     refs = json.loads(REFERENCE.read_text(encoding="utf-8"))
     access = json.loads(REFERENCE.with_name("access-reference.json").read_text(encoding="utf-8"))
     for path in args.panel:
@@ -67,6 +102,7 @@ def main():
         expected = refs[name]
         data = run_sources(path, expected["days"])
         compare(expected, summarize(data), name)
+        compare(new[name], reliability_summary(data), name)
         switches = data["switching"]
         compare(access["switching"][name], {k: v for k, v in switches.items() if k != "rows"}, name)
         print(f"{name} matched all {len(expected['folds'])} published folds.")

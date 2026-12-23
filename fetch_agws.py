@@ -63,6 +63,7 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--observe", action="store_true", help="Sample the next UTC half-hour boundary for up to one minute")
+    mode.add_argument("--holdout", action="store_true", help="January through November 2026 for K12")
     mode.add_argument("--recent", action="store_true", help="One request for the last six hours")
     args = parser.parse_args()
     if args.observe:
@@ -73,6 +74,9 @@ if __name__ == "__main__":
     else:
         start = datetime(2025, 1, 1, tzinfo=timezone.utc)
         stop = datetime(2026, 1, 3, tzinfo=timezone.utc)
+        if args.holdout:
+            start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+            stop = datetime(2026, 12, 3, tzinfo=timezone.utc)
         while start < stop:
             end = min(start + timedelta(days=28), stop)
             fetch(args.folder, start, end)

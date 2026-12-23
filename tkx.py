@@ -6,6 +6,8 @@ from html import escape
 import json
 from arrivals import audit_arrivals, arrival_report
 from engine import run
+from access import receipt_study, forecast_study
+from access_report import report as access_report
 from sources import run_sources
 from source_report import source_report
 from ledger import audit
@@ -47,6 +49,12 @@ def main():
     mode.add_argument("--transfer", action="store_true", help="Evaluate raw savings in later periods")
     mode.add_argument("--sources", action="store_true", help="Evaluate scale-free rankings and predictive links")
     mode.add_argument("--arrivals", type=Path, help="First-release replay of an hourly arrival CSV")
+    mode.add_argument("--receipts", type=Path, help="Replay a JSONL log of actual requests")
+    mode.add_argument("--optimize", nargs=2, type=Path, metavar=("PRIOR", "LATER"),
+                      help="Compare polling schedules on two hourly feed logs")
+    p.add_argument("--years", type=int, nargs=2, help="Selection and test years (default 2025 2026)")
+    p.add_argument("--daily-source", action="append", help="Use a matching hour of day for this source")
+    p.add_argument("--penalty", type=float, help="Penalty per request in equivalent loss units")
     p.add_argument("--request-cost", type=float, help="Price per shared feed request, in your units")
     p.add_argument("--transport-seconds", type=int, help="Simulated poll response time (0–299)")
     p.add_argument("--advance-seconds", type=int, help="Start each poll this many seconds early (0–299)")
@@ -55,6 +63,12 @@ def main():
     p.add_argument("--outcomes", type=Path)
     p.add_argument("--output", type=Path, default=ROOT / "reports")
     args = p.parse_args()
+    if (args.receipts or args.optimize) and any((args.data, args.delay, args.synthetic, args.forecasts, args.outcomes)):
+        p.error("Access planning takes separate logs.")
+    if (args.years or args.daily_source) and not args.optimize:
+        p.error("--years and --daily-source require --optimize.")
+    if args.penalty is not None and not (args.receipts or args.optimize):
+        p.error("--penalty requires --optimize or --receipts.")
     if args.arrivals and any((args.data, args.delay, args.synthetic, args.forecasts, args.outcomes)):
         p.error("--arrivals takes one log, separately from other inputs.")
     if not args.arrivals and any(v is not None for v in (
@@ -71,7 +85,17 @@ def main():
     try:
         out = args.output
         out.mkdir(exist_ok=True, parents=True)
-        if args.arrivals:
+        if args.receipts:
+            data = receipt_study(args.receipts, 30 if args.penalty is None else args.penalty)
+            html = access_report(data)
+            stem = "Receipts"
+        elif args.optimize:
+            data = forecast_study(*args.optimize, *(args.years or (2025, 2026)),
+                                  daily_sources=args.daily_source or (),
+                                  penalty=100 if args.penalty is None else args.penalty)
+            html = access_report(data)
+            stem = "Access"
+        elif args.arrivals:
             data = audit_arrivals(args.arrivals, args.days, args.request_cost,
                                   args.transport_seconds or 0, args.advance_seconds or 0)
             html = arrival_report(data)
@@ -103,7 +127,9 @@ def main():
                     stem = "Audit" if not args.data else "Custom"
         for suffix, content in ((".html", html), (".json", json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2))):
             dest = out / (stem + suffix)
-            if dest.resolve() in {i.resolve() for i in (args.data,args.delay,args.forecasts,args.outcomes,args.arrivals) if i}:
+            inputs = [args.data, args.delay, args.forecasts, args.outcomes, args.arrivals,
+                      args.receipts, *(args.optimize or [])]
+            if dest.resolve() in {i.resolve() for i in inputs if i}:
                 p.error("Input and output must differ.")
             dest.write_text(content, encoding="utf-8")
             print(dest)

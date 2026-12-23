@@ -1,8 +1,8 @@
-# TKX-Lab 0.4.0
+# TKX-Lab 0.5.0
 
 Which data feeds are worth getting sooner? TKX-Lab replays hourly forecasts with delayed readings, ranks channels using past data and tests those choices on later periods. Reports run locally and include the underlying numbers in JSON.
 
-[External validation and access costs](docs/external-results.md) · [Initial results](docs/findings.md) · [Source evaluation design](docs/K04-K05-design.md) · [Exploratory follow-up](docs/K06-design.md) · [Optional Truth_Gate checks](docs/truth-gate.md)
+[Cost optimization and source reliability](docs/policy-results.md) · [External validation and access costs](docs/external-results.md) · [Initial results](docs/findings.md) · [Source evaluation design](docs/K04-K05-design.md) · [Exploratory follow-up](docs/K06-design.md) · [Optional Truth_Gate checks](docs/truth-gate.md)
 
 ## Quick start
 
@@ -15,7 +15,7 @@ python -m pip install -r requirements.txt
 python tkx.py --synthetic --sources
 ```
 
-Open `reports/Sources.html`. Expand the source pairs to see which relationships recur and how often a timely reading beats both controls. The synthetic example demonstrates the workflow. Published results use separate historical datasets.
+Open `reports/Sources.html`. Compare recurring selections against other picks and look for negative weeks inside otherwise positive periods. Expand the source pairs to see which relationships recur and how often a timely reading beats both controls. The synthetic example demonstrates the workflow. Published results use separate historical datasets.
 
 On Windows, **Start.cmd** opens the Tk desktop launcher. Each desktop run gets a timestamped folder. The CLI replaces reports for the same mode and destination. Choose a different directory with `--output` to keep runs separate. Version 0.3 changes the command names, launcher, output names and some JSON fields to English. Update scripts written for 0.2 before upgrading.
 
@@ -23,6 +23,8 @@ On Windows, **Start.cmd** opens the Tk desktop launcher. Each desktop run gets a
 
 | Command after `python tkx.py` | Report | Question |
 |---|---|---|
+| `--receipts requests.jsonl` | Receipts | How much freshness do additional requests buy in this access log? |
+| `--optimize earlier.csv later.csv` | Access | Which shared polling interval balances next-hour error and the cost of a call? |
 | `--arrivals hourly.csv` | Arrivals | Which readings actually meet the forecast deadline? How many requests would each polling schedule take? |
 | `--data panel.csv --sources` | Sources | Where does timely access improve a channel's own forecast relative to its errors? Can the same reading help other targets? |
 | `--data panel.csv --transfer` | Transfer | Which sources save the most raw MAE across all channels under 12, 24 and 48 hours of delay? |
@@ -35,6 +37,25 @@ Use `--synthetic` in place of `--data panel.csv` for built-in simulations. The b
 **Separate the objectives.** On ECL, ranking by relative improvement beat both simple controls in all ten historical test periods on that metric. Ranking by raw savings saved substantially more total error. Neither tested cross-channel policy reliably beat both of its controls. All delays were simulated. No field intervention follows from these observations.
 
 **External validation.** The relative rule cleared its engineering thresholds on weather data but missed them on European electricity demand. A fixed first list did as well or better than continually reranking on weather data. In the British generation replay, the simulated 24-hour delay produced a much larger penalty than recorded publication times. See [results and limits](docs/external-results.md).
+
+### Interactive access planner
+
+```sh
+python demo_data.py
+python tkx.py --receipts reports/synthetic-requests.jsonl
+```
+
+Open `reports/Receipts.html`. Change the request penalty to see the earlier choice and later performance. The JSON preserves the original decision. For real traces, supply one JSON object per scheduled slot. Include `scheduled`, `sent`, `received` and `measured` as Unix seconds, HTTP `status` and response body `bytes`. A skipped slot has null send, receipt and measurement times. Failed attempts have no measurement and still cost a call. The measurement is the newest timestamp returned. Use increasing equally spaced slots in multiples of 16. The four policies retain every first, second, fourth or eighth request. The first half selects a policy and the second half checks it.
+
+The optional `python observe_access.py reports/client.jsonl` sends up to 48 public Elexon frequency requests over about twelve minutes. It records local responses and never runs automatically. A later sample will differ. Use a fresh file and review the local trace before sharing it.
+
+```sh
+python tkx.py --optimize earlier.csv later.csv --years 2025 2026 --daily-source Solar --penalty 100
+```
+
+Open `reports/Access.html`. Use two logs in the hourly format below, including January as history. This study evaluates February–November of each specified year and needs a common set of sources in comparable units. It assumes one shared query can retrieve the entire published history needed for all sources. Forecasts use the latest reading unless you pass a repeatable `--daily-source` for matching hours. Selection uses earlier data only. The report compares monthly outcomes, flags sparse coverage and tests five extra minutes of delay. It does not change an actual polling schedule.
+
+`--penalty` is an illustrative equivalent loss per request. Defaults are 30 seconds for receipt age and 100 aggregate error units for forecasting. Changing those values explores costs. It does not infer a price from the service. See [the design and empirical limits](docs/policy-results.md).
 
 ### First releases and polling costs
 

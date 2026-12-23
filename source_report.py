@@ -55,6 +55,24 @@ def source_report(data):
     else:
         stability = "<p>At least two periods are required.</p>"
 
+    diagnostic = data["reliability"]
+    def stats_row(label, group):
+        n = group["count"]
+        if not n:
+            return [label, "—", "—", "—", "—"]
+        return [label, f'{group["hits"]}/{n}', f'{group["positive"]}/{n}',
+                num(group["mean"]), num(group["worst"])]
+
+    headers = ["Selection", "Later top list", "Positive score", "Mean R", "Worst R"]
+    stability_groups = table(headers, [
+        stats_row(key.replace("_", " ").capitalize(), stats)
+        for key, stats in diagnostic["groups"].items()])
+    weekly = table(["Weekly slots", "Top list", "Positive", "Negative", "Zero", "Worst R"], [
+        [key.capitalize(), f'{g["hits"]}/{g["count"]}', g["positive"], g["negative"],
+         g["count"]-g["positive"]-g["negative"], num(g["worst"])]
+        for key, g in diagnostic["weeks"].items() if g["count"]])
+    individual = table(["Source", *headers[1:]], [
+        stats_row(names[int(i)], stats) for i, stats in diagnostic["sources"].items()])
     comparisons = []
     details = []
     for key, label in (("peer", "Shortlist"), ("pool", "Any source · exploratory")):
@@ -105,6 +123,18 @@ that column when units are comparable.</p>
 <details open><summary>{data['hits']} of {n*k} selected slots also ranked in the later top {k}</summary>
 {history}</details></section>
 <section><h2>Is it worth changing the list? · Exploratory</h2>{stability}</section>
+<section><h2>Do repeat picks stay critical?</h2>
+<p>From period three onward, a recurring source also appeared on the two preceding training lists.
+Stress means the daily forecast error grew by more than 25% from training to test.
+This label is available only in hindsight. Normal covers remaining slots.</p>
+{stability_groups}
+<p>A hit means later top-list membership. A positive score means a gain even if another source
+did better. Empty groups have no estimate. Slots can share a period or source.</p>
+<details><summary>All selected sources from period three onward</summary>{individual}</details>
+<h2>Short failures inside a long test</h2>
+<p>{diagnostic['with_reversals']} of {diagnostic['positive_slots']} positive source-periods with
+weekly data had a negative week. Weeks start at the test boundary. Partial weeks are omitted.
+The same stress threshold applies to weekly error relative to training.</p>{weekly}</section>
 <section><h2>Does a timely source help other targets?</h2>
 <p>Each remaining target uses one source chosen on training residuals. Compare the model with a timely
 source against both a model with delayed source data and one using only target history and calendar.

@@ -26,3 +26,6 @@ jobs:
       - run: python tkx.py --synthetic --transfer
       - run: python tkx.py --synthetic --sources
       - run: python tkx.py --forecasts examples/forecasts.csv --outcomes examples/outcomes.csv
+      - run: python demo_data.py
+      - run: python tkx.py --receipts reports/synthetic-requests.jsonl
+      - run: node test_access.cjs reports/Receipts.html
