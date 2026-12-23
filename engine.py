@@ -11,7 +11,7 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 LABELS = ["Last value", "Daily", "Weekly", "Weekly median"]
 DELAYS = (0, 1, 3, 6, 12, 24, 48)
 HISTORY = 28 * 24
@@ -22,7 +22,7 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def read(path):
+def read(path, *, allow_missing=False):
     with open(path, encoding="utf-8-sig", newline="") as fh:
         header = next(csv.reader(fh), [])
     if len(header) < 2 or header[0] != "date" or len(set(header)) != len(header):
@@ -37,7 +37,7 @@ def read(path):
             np.diff(stamps) == np.timedelta64(1, "h")).all():
         raise ValueError("Expected consecutive whole hours in ascending order.")
     vals = frame.to_numpy(dtype=np.float64)
-    if not np.isfinite(vals).all() or np.abs(vals).max() > 1e100:
+    if (not allow_missing and np.isnan(vals).any()) or (np.abs(vals) > 1e100).any():
         raise ValueError("Found missing, infinite or out-of-range values.")
     return stamps.astype("datetime64[s]"), header[1:], vals
 

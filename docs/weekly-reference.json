@@ -1,0 +1,984 @@
+{
+  "b1439c28a631766bd05ee327f1f430a887b9f53b38a8cd5c0769ded1fd4aaf5a": {
+    "title": "Australian demand",
+    "channels": 5,
+    "hours": 115368,
+    "folds": 52,
+    "screened": 50,
+    "sparse": 0,
+    "eligible_weeks": 600,
+    "summary": {
+      "groups": {
+        "all": {
+          "count": 600,
+          "periods": 50,
+          "hits": 150,
+          "positive": 597,
+          "negative": 3,
+          "miss_rate": 0.75,
+          "nonpositive": 0.005,
+          "mean": 0.21783534445998537
+        },
+        "recurring": {
+          "count": 36,
+          "periods": 3,
+          "hits": 5,
+          "positive": 36,
+          "negative": 0,
+          "miss_rate": 0.8611111111111112,
+          "nonpositive": 0.0,
+          "mean": 0.20829613973632735
+        },
+        "other": {
+          "count": 564,
+          "periods": 47,
+          "hits": 145,
+          "positive": 561,
+          "negative": 3,
+          "miss_rate": 0.7429078014184397,
+          "nonpositive": 0.005319148936170213,
+          "mean": 0.21844422986787843
+        },
+        "accepted": {
+          "count": 12,
+          "periods": 1,
+          "hits": 2,
+          "positive": 12,
+          "negative": 0,
+          "miss_rate": 0.8333333333333334,
+          "nonpositive": 0.0,
+          "mean": 0.21648153651639
+        },
+        "withheld": {
+          "count": 588,
+          "periods": 49,
+          "hits": 148,
+          "positive": 585,
+          "negative": 3,
+          "miss_rate": 0.7482993197278912,
+          "nonpositive": 0.00510204081632653,
+          "mean": 0.21786297319352813
+        }
+      },
+      "gap": -0.11820330969267145,
+      "leave_one_out": [
+        -0.1320921985815603,
+        -0.09042553191489366
+      ],
+      "undefined_omissions": 0,
+      "recurrence": "contradicted",
+      "coverage": 0.02,
+      "checks": {
+        "coverage": false,
+        "periods": false,
+        "lower_miss": false,
+        "no_more_harm": true
+      },
+      "qualified": false
+    },
+    "policies": {
+      "rank": {
+        "counts": {
+          "withhold": {
+            "issued": 0,
+            "errors": 0,
+            "withheld": 600
+          },
+          "accepted": {
+            "issued": 12,
+            "errors": 10,
+            "withheld": 588
+          },
+          "recurring": {
+            "issued": 36,
+            "errors": 31,
+            "withheld": 564
+          },
+          "all": {
+            "issued": 600,
+            "errors": 450,
+            "withheld": 0
+          }
+        },
+        "ranges": [
+          {
+            "policy": "withhold",
+            "from": 0.0,
+            "to": 0.75
+          },
+          {
+            "policy": "all",
+            "from": 0.75,
+            "to": 1.0
+          }
+        ],
+        "example": {
+          "decisions": [
+            {
+              "start": "2003-08-01",
+              "policy": "withhold"
+            },
+            {
+              "start": "2003-10-30",
+              "policy": "withhold"
+            },
+            {
+              "start": "2004-01-28",
+              "policy": "withhold"
+            },
+            {
+              "start": "2004-04-27",
+              "policy": "withhold"
+            },
+            {
+              "start": "2004-07-26",
+              "policy": "withhold"
+            },
+            {
+              "start": "2004-10-24",
+              "policy": "withhold"
+            },
+            {
+              "start": "2005-01-22",
+              "policy": "withhold"
+            },
+            {
+              "start": "2005-04-22",
+              "policy": "withhold"
+            },
+            {
+              "start": "2005-07-21",
+              "policy": "withhold"
+            },
+            {
+              "start": "2005-10-19",
+              "policy": "withhold"
+            },
+            {
+              "start": "2006-01-17",
+              "policy": "withhold"
+            },
+            {
+              "start": "2006-04-17",
+              "policy": "withhold"
+            },
+            {
+              "start": "2006-07-16",
+              "policy": "withhold"
+            },
+            {
+              "start": "2006-10-14",
+              "policy": "withhold"
+            },
+            {
+              "start": "2007-01-12",
+              "policy": "withhold"
+            },
+            {
+              "start": "2007-04-12",
+              "policy": "withhold"
+            },
+            {
+              "start": "2007-07-11",
+              "policy": "withhold"
+            },
+            {
+              "start": "2007-10-09",
+              "policy": "withhold"
+            },
+            {
+              "start": "2008-01-07",
+              "policy": "withhold"
+            },
+            {
+              "start": "2008-04-06",
+              "policy": "withhold"
+            },
+            {
+              "start": "2008-07-05",
+              "policy": "withhold"
+            },
+            {
+              "start": "2008-10-03",
+              "policy": "withhold"
+            },
+            {
+              "start": "2009-01-01",
+              "policy": "withhold"
+            },
+            {
+              "start": "2009-04-01",
+              "policy": "withhold"
+            },
+            {
+              "start": "2009-06-30",
+              "policy": "withhold"
+            },
+            {
+              "start": "2009-09-28",
+              "policy": "withhold"
+            },
+            {
+              "start": "2009-12-27",
+              "policy": "withhold"
+            },
+            {
+              "start": "2010-03-27",
+              "policy": "withhold"
+            },
+            {
+              "start": "2010-06-25",
+              "policy": "withhold"
+            },
+            {
+              "start": "2010-09-23",
+              "policy": "withhold"
+            },
+            {
+              "start": "2010-12-22",
+              "policy": "withhold"
+            },
+            {
+              "start": "2011-03-22",
+              "policy": "withhold"
+            },
+            {
+              "start": "2011-06-20",
+              "policy": "withhold"
+            },
+            {
+              "start": "2011-09-18",
+              "policy": "withhold"
+            },
+            {
+              "start": "2011-12-17",
+              "policy": "withhold"
+            },
+            {
+              "start": "2012-03-16",
+              "policy": "withhold"
+            },
+            {
+              "start": "2012-06-14",
+              "policy": "withhold"
+            },
+            {
+              "start": "2012-09-12",
+              "policy": "withhold"
+            },
+            {
+              "start": "2012-12-11",
+              "policy": "withhold"
+            },
+            {
+              "start": "2013-03-11",
+              "policy": "withhold"
+            },
+            {
+              "start": "2013-06-09",
+              "policy": "withhold"
+            },
+            {
+              "start": "2013-09-07",
+              "policy": "withhold"
+            },
+            {
+              "start": "2013-12-06",
+              "policy": "withhold"
+            },
+            {
+              "start": "2014-03-06",
+              "policy": "withhold"
+            },
+            {
+              "start": "2014-06-04",
+              "policy": "withhold"
+            },
+            {
+              "start": "2014-09-02",
+              "policy": "withhold"
+            },
+            {
+              "start": "2014-12-01",
+              "policy": "withhold"
+            }
+          ],
+          "totals": {
+            "issued": 0,
+            "errors": 0,
+            "withheld": 564
+          },
+          "count": 564,
+          "full_errors": 423,
+          "loss": 0.25,
+          "all_loss": 0.75,
+          "withhold_loss": 0.25
+        }
+      },
+      "benefit": {
+        "counts": {
+          "withhold": {
+            "issued": 0,
+            "errors": 0,
+            "withheld": 600
+          },
+          "accepted": {
+            "issued": 12,
+            "errors": 0,
+            "withheld": 588
+          },
+          "recurring": {
+            "issued": 36,
+            "errors": 0,
+            "withheld": 564
+          },
+          "all": {
+            "issued": 600,
+            "errors": 3,
+            "withheld": 0
+          }
+        },
+        "ranges": [
+          {
+            "policy": "recurring",
+            "from": 0.0,
+            "to": 0.005319148936170213
+          },
+          {
+            "policy": "all",
+            "from": 0.005319148936170213,
+            "to": 1.0
+          }
+        ],
+        "example": {
+          "decisions": [
+            {
+              "start": "2003-08-01",
+              "policy": "all"
+            },
+            {
+              "start": "2003-10-30",
+              "policy": "all"
+            },
+            {
+              "start": "2004-01-28",
+              "policy": "all"
+            },
+            {
+              "start": "2004-04-27",
+              "policy": "all"
+            },
+            {
+              "start": "2004-07-26",
+              "policy": "all"
+            },
+            {
+              "start": "2004-10-24",
+              "policy": "all"
+            },
+            {
+              "start": "2005-01-22",
+              "policy": "all"
+            },
+            {
+              "start": "2005-04-22",
+              "policy": "all"
+            },
+            {
+              "start": "2005-07-21",
+              "policy": "all"
+            },
+            {
+              "start": "2005-10-19",
+              "policy": "all"
+            },
+            {
+              "start": "2006-01-17",
+              "policy": "all"
+            },
+            {
+              "start": "2006-04-17",
+              "policy": "all"
+            },
+            {
+              "start": "2006-07-16",
+              "policy": "all"
+            },
+            {
+              "start": "2006-10-14",
+              "policy": "all"
+            },
+            {
+              "start": "2007-01-12",
+              "policy": "all"
+            },
+            {
+              "start": "2007-04-12",
+              "policy": "all"
+            },
+            {
+              "start": "2007-07-11",
+              "policy": "all"
+            },
+            {
+              "start": "2007-10-09",
+              "policy": "all"
+            },
+            {
+              "start": "2008-01-07",
+              "policy": "all"
+            },
+            {
+              "start": "2008-04-06",
+              "policy": "all"
+            },
+            {
+              "start": "2008-07-05",
+              "policy": "all"
+            },
+            {
+              "start": "2008-10-03",
+              "policy": "all"
+            },
+            {
+              "start": "2009-01-01",
+              "policy": "all"
+            },
+            {
+              "start": "2009-04-01",
+              "policy": "all"
+            },
+            {
+              "start": "2009-06-30",
+              "policy": "all"
+            },
+            {
+              "start": "2009-09-28",
+              "policy": "all"
+            },
+            {
+              "start": "2009-12-27",
+              "policy": "all"
+            },
+            {
+              "start": "2010-03-27",
+              "policy": "all"
+            },
+            {
+              "start": "2010-06-25",
+              "policy": "all"
+            },
+            {
+              "start": "2010-09-23",
+              "policy": "all"
+            },
+            {
+              "start": "2010-12-22",
+              "policy": "all"
+            },
+            {
+              "start": "2011-03-22",
+              "policy": "all"
+            },
+            {
+              "start": "2011-06-20",
+              "policy": "all"
+            },
+            {
+              "start": "2011-09-18",
+              "policy": "all"
+            },
+            {
+              "start": "2011-12-17",
+              "policy": "all"
+            },
+            {
+              "start": "2012-03-16",
+              "policy": "all"
+            },
+            {
+              "start": "2012-06-14",
+              "policy": "all"
+            },
+            {
+              "start": "2012-09-12",
+              "policy": "all"
+            },
+            {
+              "start": "2012-12-11",
+              "policy": "all"
+            },
+            {
+              "start": "2013-03-11",
+              "policy": "all"
+            },
+            {
+              "start": "2013-06-09",
+              "policy": "all"
+            },
+            {
+              "start": "2013-09-07",
+              "policy": "all"
+            },
+            {
+              "start": "2013-12-06",
+              "policy": "all"
+            },
+            {
+              "start": "2014-03-06",
+              "policy": "all"
+            },
+            {
+              "start": "2014-06-04",
+              "policy": "all"
+            },
+            {
+              "start": "2014-09-02",
+              "policy": "all"
+            },
+            {
+              "start": "2014-12-01",
+              "policy": "all"
+            }
+          ],
+          "totals": {
+            "issued": 564,
+            "errors": 3,
+            "withheld": 0
+          },
+          "count": 564,
+          "full_errors": 3,
+          "loss": 0.005319148936170213,
+          "all_loss": 0.005319148936170213,
+          "withhold_loss": 0.25
+        }
+      }
+    }
+  },
+  "6e81cb8cad43650e7e0f754a1103fc75c960e03387bae9b91146aa3241c9aa50": {
+    "title": "Melbourne pedestrians",
+    "channels": 35,
+    "hours": 43824,
+    "folds": 18,
+    "screened": 5,
+    "sparse": 11,
+    "eligible_weeks": 46,
+    "summary": {
+      "groups": {
+        "all": {
+          "count": 230,
+          "periods": 4,
+          "hits": 166,
+          "positive": 230,
+          "negative": 0,
+          "miss_rate": 0.2782608695652174,
+          "nonpositive": 0.0,
+          "mean": 0.25962694916014223
+        },
+        "recurring": {
+          "count": 208,
+          "periods": 4,
+          "hits": 159,
+          "positive": 208,
+          "negative": 0,
+          "miss_rate": 0.23557692307692307,
+          "nonpositive": 0.0,
+          "mean": 0.26552091768096786
+        },
+        "other": {
+          "count": 22,
+          "periods": 2,
+          "hits": 7,
+          "positive": 22,
+          "negative": 0,
+          "miss_rate": 0.6818181818181818,
+          "nonpositive": 0.0,
+          "mean": 0.20390215587233593
+        },
+        "accepted": {
+          "count": 186,
+          "periods": 4,
+          "hits": 151,
+          "positive": 186,
+          "negative": 0,
+          "miss_rate": 0.1881720430107527,
+          "nonpositive": 0.0,
+          "mean": 0.26935266527286506
+        },
+        "withheld": {
+          "count": 44,
+          "periods": 3,
+          "hits": 15,
+          "positive": 44,
+          "negative": 0,
+          "miss_rate": 0.6590909090909091,
+          "nonpositive": 0.0,
+          "mean": 0.21851369468363188
+        }
+      },
+      "gap": 0.4462412587412587,
+      "leave_one_out": [
+        0.2375,
+        0.6071428571428572
+      ],
+      "undefined_omissions": 0,
+      "recurrence": "inconclusive",
+      "coverage": 0.808695652173913,
+      "checks": {
+        "coverage": true,
+        "periods": true,
+        "lower_miss": true,
+        "no_more_harm": true
+      },
+      "qualified": true
+    },
+    "policies": {
+      "rank": {
+        "counts": {
+          "withhold": {
+            "issued": 0,
+            "errors": 0,
+            "withheld": 230
+          },
+          "accepted": {
+            "issued": 186,
+            "errors": 35,
+            "withheld": 44
+          },
+          "recurring": {
+            "issued": 208,
+            "errors": 49,
+            "withheld": 22
+          },
+          "all": {
+            "issued": 230,
+            "errors": 64,
+            "withheld": 0
+          }
+        },
+        "ranges": [
+          {
+            "policy": "withhold",
+            "from": 0.0,
+            "to": 0.1881720430107527
+          },
+          {
+            "policy": "accepted",
+            "from": 0.1881720430107527,
+            "to": 0.6363636363636364
+          },
+          {
+            "policy": "recurring",
+            "from": 0.6363636363636364,
+            "to": 0.6818181818181818
+          },
+          {
+            "policy": "all",
+            "from": 0.6818181818181818,
+            "to": 1.0
+          }
+        ],
+        "example": {
+          "decisions": [
+            {
+              "start": "2016-10-18",
+              "policy": "accepted"
+            }
+          ],
+          "totals": {
+            "issued": 30,
+            "errors": 5,
+            "withheld": 20
+          },
+          "count": 50,
+          "full_errors": 16,
+          "loss": 0.2,
+          "all_loss": 0.32,
+          "withhold_loss": 0.25
+        }
+      },
+      "benefit": {
+        "counts": {
+          "withhold": {
+            "issued": 0,
+            "errors": 0,
+            "withheld": 230
+          },
+          "accepted": {
+            "issued": 186,
+            "errors": 0,
+            "withheld": 44
+          },
+          "recurring": {
+            "issued": 208,
+            "errors": 0,
+            "withheld": 22
+          },
+          "all": {
+            "issued": 230,
+            "errors": 0,
+            "withheld": 0
+          }
+        },
+        "ranges": [
+          {
+            "policy": "all",
+            "from": 0.0,
+            "to": 1.0
+          }
+        ],
+        "example": {
+          "decisions": [
+            {
+              "start": "2016-10-18",
+              "policy": "all"
+            }
+          ],
+          "totals": {
+            "issued": 50,
+            "errors": 0,
+            "withheld": 0
+          },
+          "count": 50,
+          "full_errors": 0,
+          "loss": 0.0,
+          "all_loss": 0.0,
+          "withhold_loss": 0.25
+        }
+      }
+    }
+  },
+  "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4": {
+    "title": "Beijing PM2.5",
+    "channels": 12,
+    "hours": 35064,
+    "folds": 14,
+    "screened": 9,
+    "sparse": 1,
+    "eligible_weeks": 70,
+    "summary": {
+      "groups": {
+        "all": {
+          "count": 350,
+          "periods": 9,
+          "hits": 145,
+          "positive": 314,
+          "negative": 36,
+          "miss_rate": 0.5857142857142857,
+          "nonpositive": 0.10285714285714286,
+          "mean": 0.11873347930188487
+        },
+        "recurring": {
+          "count": 110,
+          "periods": 8,
+          "hits": 51,
+          "positive": 98,
+          "negative": 12,
+          "miss_rate": 0.5363636363636364,
+          "nonpositive": 0.10909090909090909,
+          "mean": 0.12336956130429962
+        },
+        "other": {
+          "count": 240,
+          "periods": 9,
+          "hits": 94,
+          "positive": 216,
+          "negative": 24,
+          "miss_rate": 0.6083333333333333,
+          "nonpositive": 0.1,
+          "mean": 0.11660860838411144
+        },
+        "accepted": {
+          "count": 8,
+          "periods": 1,
+          "hits": 2,
+          "positive": 6,
+          "negative": 2,
+          "miss_rate": 0.75,
+          "nonpositive": 0.25,
+          "mean": 0.07634525257050276
+        },
+        "withheld": {
+          "count": 342,
+          "periods": 9,
+          "hits": 143,
+          "positive": 308,
+          "negative": 34,
+          "miss_rate": 0.5818713450292398,
+          "nonpositive": 0.09941520467836257,
+          "mean": 0.11972501676928561
+        }
+      },
+      "gap": 0.0719696969696969,
+      "leave_one_out": [
+        0.008295625942684737,
+        0.1187707641196013
+      ],
+      "undefined_omissions": 0,
+      "recurrence": "supported",
+      "coverage": 0.022857142857142857,
+      "checks": {
+        "coverage": false,
+        "periods": false,
+        "lower_miss": false,
+        "no_more_harm": false
+      },
+      "qualified": false
+    },
+    "policies": {
+      "rank": {
+        "counts": {
+          "withhold": {
+            "issued": 0,
+            "errors": 0,
+            "withheld": 350
+          },
+          "accepted": {
+            "issued": 8,
+            "errors": 6,
+            "withheld": 342
+          },
+          "recurring": {
+            "issued": 110,
+            "errors": 59,
+            "withheld": 240
+          },
+          "all": {
+            "issued": 350,
+            "errors": 205,
+            "withheld": 0
+          }
+        },
+        "ranges": [
+          {
+            "policy": "withhold",
+            "from": 0.0,
+            "to": 0.5363636363636364
+          },
+          {
+            "policy": "recurring",
+            "from": 0.5363636363636364,
+            "to": 0.6083333333333333
+          },
+          {
+            "policy": "all",
+            "from": 0.6083333333333333,
+            "to": 1.0
+          }
+        ],
+        "example": {
+          "decisions": [
+            {
+              "start": "2014-12-12",
+              "policy": "withhold"
+            },
+            {
+              "start": "2015-03-12",
+              "policy": "withhold"
+            },
+            {
+              "start": "2015-06-10",
+              "policy": "withhold"
+            },
+            {
+              "start": "2015-09-08",
+              "policy": "withhold"
+            },
+            {
+              "start": "2015-12-07",
+              "policy": "withhold"
+            },
+            {
+              "start": "2016-03-06",
+              "policy": "withhold"
+            }
+          ],
+          "totals": {
+            "issued": 0,
+            "errors": 0,
+            "withheld": 245
+          },
+          "count": 245,
+          "full_errors": 149,
+          "loss": 0.25,
+          "all_loss": 0.6081632653061224,
+          "withhold_loss": 0.25
+        }
+      },
+      "benefit": {
+        "counts": {
+          "withhold": {
+            "issued": 0,
+            "errors": 0,
+            "withheld": 350
+          },
+          "accepted": {
+            "issued": 8,
+            "errors": 2,
+            "withheld": 342
+          },
+          "recurring": {
+            "issued": 110,
+            "errors": 12,
+            "withheld": 240
+          },
+          "all": {
+            "issued": 350,
+            "errors": 36,
+            "withheld": 0
+          }
+        },
+        "ranges": [
+          {
+            "policy": "withhold",
+            "from": 0.0,
+            "to": 0.10285714285714286
+          },
+          {
+            "policy": "all",
+            "from": 0.10285714285714286,
+            "to": 1.0
+          }
+        ],
+        "example": {
+          "decisions": [
+            {
+              "start": "2014-12-12",
+              "policy": "all"
+            },
+            {
+              "start": "2015-03-12",
+              "policy": "all"
+            },
+            {
+              "start": "2015-06-10",
+              "policy": "all"
+            },
+            {
+              "start": "2015-09-08",
+              "policy": "all"
+            },
+            {
+              "start": "2015-12-07",
+              "policy": "all"
+            },
+            {
+              "start": "2016-03-06",
+              "policy": "all"
+            }
+          ],
+          "totals": {
+            "issued": 245,
+            "errors": 24,
+            "withheld": 0
+          },
+          "count": 245,
+          "full_errors": 24,
+          "loss": 0.09795918367346938,
+          "all_loss": 0.09795918367346938,
+          "withhold_loss": 0.25
+        }
+      }
+    }
+  }
+}

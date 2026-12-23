@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
+from abstention import analyze
 from engine import VERSION, digest, read
 from sources import plan, weeks
 from transfer import windows
@@ -117,7 +118,7 @@ def evaluate(stamps, names, x):
                 rows.append(dict(**slot, start=start, week=block["week"],
                                  accepted=label["accepted"], recurring=label["recurring"]))
     return dict(version=VERSION, names=names, budget=k, folds=folds, rows=rows,
-                summary=assess(rows), hours=len(stamps), missing=int(np.isnan(x).sum()))
+                summary=assess(rows), policies=analyze(folds, rows), hours=len(stamps), missing=int(np.isnan(x).sum()))
 
 
 def run(path):
@@ -126,5 +127,20 @@ def run(path):
         title, t, names, x = read_archive(path)
     else:
         title = path.name
-        t, names, x = read(path)
-    return dict(evaluate(t, names, x), title=title, sha256=digest(path))
+        t, names, x = read(path, allow_missing=True)
+    result = evaluate(t, names, x)
+    scored = [f["start"] for f in result["folds"] if any(h >= 84 for h in f["weeks"])]
+    return dict(result, title=title, sha256=digest(path), scored_dates=scored,
+                archive=path.suffix.lower() == ".zip")
+
+
+def snapshot(data):
+    folds = data["folds"]
+    periods = [f for f in folds if f["status"] == "screened"]
+    return dict(title=data["title"], channels=len(data["names"]), hours=data["hours"],
+                folds=len(folds), screened=len(periods),
+                sparse=sum(f["status"] == "sparse training" for f in folds),
+                eligible_weeks=sum(h >= 84 for f in periods for h in f["weeks"]),
+                summary=data["summary"],
+                policies={key: {k: v for k, v in value.items() if k != "periods"}
+                          for key, value in data["policies"].items()})

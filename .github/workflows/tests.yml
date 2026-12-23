@@ -29,3 +29,5 @@ jobs:
       - run: python demo_data.py
       - run: python tkx.py --receipts reports/synthetic-requests.jsonl
       - run: node test_access.cjs reports/Receipts.html
+      - run: python tkx.py --weekly --synthetic
+      - run: node test_weekly.cjs

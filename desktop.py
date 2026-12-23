@@ -17,6 +17,9 @@ def command(mode, choose, ask):
         return ["--transfer"], "Transfer"
     if mode == "sources_demo":
         return ["--sources"], "Sources"
+    if mode == "weekly":
+        path = choose("Hourly CSV or K16 archive")
+        return (["--weekly", path], "Weekly") if path else None
     if mode == "receipts":
         path = choose("Request log")
         return (["--receipts", path], "Receipts") if path else None
@@ -69,7 +72,7 @@ def main():
         except OSError as err:
             messagebox.showerror("Cannot open file",str(err))
     def start(mode):
-        params = command(mode,lambda title:filedialog.askopenfilename(title=title,filetypes=[("JSONL","*.jsonl")] if mode=="receipts" else [("CSV","*.csv")]),
+        params = command(mode,lambda title:filedialog.askopenfilename(title=title,filetypes=[("JSONL","*.jsonl")] if mode=="receipts" else [("Weekly panel","*.csv *.zip")] if mode=="weekly" else [("CSV","*.csv")]),
                          lambda:simpledialog.askinteger("Test duration",
                          "Days per window? Allow two windows plus 32 days." if mode in ("forward", "sources") else
                          "How many full days? Allow 28 days of prior history.",initialvalue=90,minvalue=1))
@@ -104,11 +107,12 @@ def main():
                        ("Test raw savings in later periods · CSV","forward"),
                        ("Scale-free rankings and source links · Example","sources_demo"),
                        ("Scale-free rankings and source links · CSV","sources"),
+                       ("Weekly reliability and abstention · CSV or ZIP","weekly"),
                        ("Replay hourly arrivals and polling · CSV","arrivals"),
                        ("Compare request costs · JSONL","receipts"),
                        ("Optimize shared polling · AGWS 2025 and 2026","agws"),
                        ("Compare measurements and delays","delays"),("Audit paired forecast history","ledger")]:
-        b=ttk.Button(box,text=label,command=lambda m=mode:start(m),padding=9)
+        b=ttk.Button(box,text=label,command=lambda m=mode:start(m),padding=6)
         buttons.append(b)
         b.pack(fill="x",pady=3)
     ttk.Label(box,textvariable=state).pack(anchor="w",pady=12)

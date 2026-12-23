@@ -1,8 +1,8 @@
-# TKX-Lab 0.5.0
+# TKX-Lab 0.6.0
 
 Which data feeds are worth getting sooner? TKX-Lab replays hourly forecasts with delayed readings, ranks channels using past data and tests those choices on later periods. Reports run locally and include the underlying numbers in JSON.
 
-[Cost optimization and source reliability](docs/policy-results.md) · [External validation and access costs](docs/external-results.md) · [Initial results](docs/findings.md) · [Source evaluation design](docs/K04-K05-design.md) · [Exploratory follow-up](docs/K06-design.md) · [Optional Truth_Gate checks](docs/truth-gate.md)
+[Weekly replication and abstention](docs/weekly-results.md) · [Cost optimization and source reliability](docs/policy-results.md) · [External validation and access costs](docs/external-results.md) · [Initial results](docs/findings.md) · [Source evaluation design](docs/K04-K05-design.md) · [Exploratory follow-up](docs/K06-design.md) · [Optional Truth_Gate checks](docs/truth-gate.md)
 
 ## Quick start
 
@@ -13,9 +13,10 @@ git clone https://github.com/Mukanto/TKX-Lab.git
 cd TKX-Lab
 python -m pip install -r requirements.txt
 python tkx.py --synthetic --sources
+python tkx.py --weekly --synthetic
 ```
 
-Open `reports/Sources.html`. Compare recurring selections against other picks and look for negative weeks inside otherwise positive periods. Expand the source pairs to see which relationships recur and how often a timely reading beats both controls. The synthetic example demonstrates the workflow. Published results use separate historical datasets.
+Open `reports/Weekly.html` to compare ranking failures with loss of forecast benefit. Open `reports/Sources.html` for source selection and cross-target analysis. Compare recurring selections against other picks and look for negative weeks inside otherwise positive periods. Expand the source pairs to see which relationships recur and how often a timely reading beats both controls. The synthetic example demonstrates the workflow. Published results use separate historical datasets.
 
 On Windows, **Start.cmd** opens the Tk desktop launcher. Each desktop run gets a timestamped folder. The CLI replaces reports for the same mode and destination. Choose a different directory with `--output` to keep runs separate. Version 0.3 changes the command names, launcher, output names and some JSON fields to English. Update scripts written for 0.2 before upgrading.
 
@@ -23,6 +24,7 @@ On Windows, **Start.cmd** opens the Tk desktop launcher. Each desktop run gets a
 
 | Command after `python tkx.py` | Report | Question |
 |---|---|---|
+| `--weekly panel.csv` | Weekly | Does repeated selection predict weekly winners? What would it cost to withhold a suggestion? |
 | `--receipts requests.jsonl` | Receipts | How much freshness do additional requests buy in this access log? |
 | `--optimize earlier.csv later.csv` | Access | Which shared polling interval balances next-hour error and the cost of a call? |
 | `--arrivals hourly.csv` | Arrivals | Which readings actually meet the forecast deadline? How many requests would each polling schedule take? |
@@ -37,6 +39,16 @@ Use `--synthetic` in place of `--data panel.csv` for built-in simulations. The b
 **Separate the objectives.** On ECL, ranking by relative improvement beat both simple controls in all ten historical test periods on that metric. Ranking by raw savings saved substantially more total error. Neither tested cross-channel policy reliably beat both of its controls. All delays were simulated. No field intervention follows from these observations.
 
 **External validation.** The relative rule cleared its engineering thresholds on weather data but missed them on European electricity demand. A fixed first list did as well or better than continually reranking on weather data. In the British generation replay, the simulated 24-hour delay produced a much larger penalty than recorded publication times. See [results and limits](docs/external-results.md).
+
+### Weekly reliability and the cost of abstention
+
+```sh
+python tkx.py --weekly panel.csv second-panel.csv
+```
+
+Each panel is evaluated separately. You can also replay the [three pinned public archives](docs/weekly-results.md#reproduction). Use consecutive hourly rows with a `date` column and at least two sources. This mode accepts missing numeric cells. A missing timestamp still breaks the time axis. Only hours with complete targets and both lagged readings across all sources count. Each training window needs 1,080 usable hours and each week needs 84. Allow at least 392 complete days to score the first weekly comparison and 662 for the first three-period policy replay, assuming complete history and aligned days.
+
+Switch the failure definition between missing a top rank and failing to improve the source's own forecast. Move the cost slider to compare issuing every suggestion, withholding every suggestion and choosing a policy from earlier periods. The JSON preserves the original assumptions. The screen stays diagnostic. Recurring picks were **less** likely to win in Australia, more likely in Beijing and inconclusive in Melbourne. The stricter rule lost most of its coverage on two panels.
 
 ### Interactive access planner
 

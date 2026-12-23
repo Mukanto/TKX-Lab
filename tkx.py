@@ -6,6 +6,8 @@ from html import escape
 import json
 from arrivals import audit_arrivals, arrival_report
 from engine import run
+from weekly import run as weekly_run
+from weekly_report import weekly_report
 from access import receipt_study, forecast_study
 from access_report import report as access_report
 from sources import run_sources
@@ -46,6 +48,8 @@ def main():
     p.add_argument("--delay", type=Path, help="Matching CSV of delays in hours")
     p.add_argument("--days", type=int, default=90)
     mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--weekly", nargs="*", type=Path, metavar="PANEL",
+                      help="Weekly reliability and abstention audit for CSVs or K16 archives")
     mode.add_argument("--transfer", action="store_true", help="Evaluate raw savings in later periods")
     mode.add_argument("--sources", action="store_true", help="Evaluate scale-free rankings and predictive links")
     mode.add_argument("--arrivals", type=Path, help="First-release replay of an hourly arrival CSV")
@@ -63,6 +67,11 @@ def main():
     p.add_argument("--outcomes", type=Path)
     p.add_argument("--output", type=Path, default=ROOT / "reports")
     args = p.parse_args()
+    if args.weekly is not None:
+        if any((args.data, args.delay, args.forecasts, args.outcomes)) or args.days != 90:
+            p.error("--weekly uses fixed 90-day windows and takes its own panel paths.")
+        if bool(args.weekly) == args.synthetic:
+            p.error("Use --weekly with one or more panel paths, or --weekly --synthetic.")
     if (args.receipts or args.optimize) and any((args.data, args.delay, args.synthetic, args.forecasts, args.outcomes)):
         p.error("Access planning takes separate logs.")
     if (args.years or args.daily_source) and not args.optimize:
@@ -85,7 +94,15 @@ def main():
     try:
         out = args.output
         out.mkdir(exist_ok=True, parents=True)
-        if args.receipts:
+        if args.weekly is not None:
+            if args.synthetic:
+                with TemporaryDirectory() as folder:
+                    data = [weekly_run(example(folder))]
+            else:
+                data = [weekly_run(path) for path in args.weekly]
+            html = weekly_report(data)
+            stem = "Weekly"
+        elif args.receipts:
             data = receipt_study(args.receipts, 30 if args.penalty is None else args.penalty)
             html = access_report(data)
             stem = "Receipts"
@@ -128,7 +145,7 @@ def main():
         for suffix, content in ((".html", html), (".json", json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2))):
             dest = out / (stem + suffix)
             inputs = [args.data, args.delay, args.forecasts, args.outcomes, args.arrivals,
-                      args.receipts, *(args.optimize or [])]
+                      args.receipts, *(args.optimize or []), *(args.weekly or [])]
             if dest.resolve() in {i.resolve() for i in inputs if i}:
                 p.error("Input and output must differ.")
             dest.write_text(content, encoding="utf-8")
