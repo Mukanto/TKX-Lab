@@ -19,3 +19,7 @@ New holdout uses the same 14 OPSD countries. Extend the existing 14 folds with t
 ## Context
 
 [Update or Wait](https://arxiv.org/abs/1601.02284) motivates measuring information age separately from request frequency in [K11](K11-design.md). [Giacomini and White](https://doi.org/10.1111/j.1468-0262.2006.00718.x) motivate checking predictive performance under changing conditions. Our conditional tables are descriptive. We do not implement their formal test or claim a new general optimization method.
+
+## K12 data amendment before scoring
+
+The strict importer rejected 4,281 early publications in March and April 2026. Every affected type and interval also has a post-end value. AGWS includes estimates. Their exact semantics are unresolved. Record the excluded count and retain only first publications at or after interval end. Do not change the generic timestamp validator or the chosen training sample. Repeat the summary without those two target months and leave the original rule unchanged. Report both. Missing intervals vary substantially by month, so show time coverage and flag months with less than 90% coverage. Never turn a missing target into a zero.
