@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parent
 def command(mode, choose, ask):
     if mode == "demo":
         return [], "Denetim"
+    if mode == "forward_demo":
+        return ["--aktarim"], "Aktarim"
     if mode == "ledger":
         p = choose("İki modelin tahminleri")
         if p:
@@ -30,6 +32,8 @@ def command(mode, choose, ask):
             return None
         args += ["--gecikme",g]
     n = ask()
+    if mode == "forward":
+        return (args + ["--aktarim","--gun",str(n)],"Aktarim") if n else None
     return (args + ["--gun",str(n)],"Ozel") if n else None
 
 
@@ -51,7 +55,9 @@ def main():
             messagebox.showerror("Dosya açılamadı",str(err))
     def start(mode):
         params = command(mode,lambda title:filedialog.askopenfilename(title=title,filetypes=[("CSV","*.csv")]),
-                         lambda:simpledialog.askinteger("Test süresi","Kaç tam gün? Öncesinde 28 gün geçmiş gerekir.",initialvalue=90,minvalue=1))
+                         lambda:simpledialog.askinteger("Test süresi",
+                         "Pencere kaç gün? İki pencereye ek 32 gün gerekir." if mode=="forward" else
+                         "Kaç tam gün? Öncesinde 28 gün geçmiş gerekir.",initialvalue=90,minvalue=1))
         if not params:
             return
         args,name = params
@@ -79,12 +85,16 @@ def main():
                 open_file(folder/(name+".html"))
         tick()
     for label,mode in [("Örnek denetimi yeniden hesapla","demo"),("Ölçüm CSV'si ile gecikme deneyi","data"),
+                       ("Kritik kanalları sonraki dönemlerde sına · Örnek","forward_demo"),
+                       ("Kritik kanalları sonraki dönemlerde sına · CSV","forward"),
                        ("Ölçüm ve gecikme dosyalarını karşılaştır","delays"),("İki modelin tahmin geçmişini denetle","ledger")]:
         b=ttk.Button(box,text=label,command=lambda m=mode:start(m),padding=9)
         buttons.append(b)
         b.pack(fill="x",pady=3)
     ttk.Label(box,textvariable=state).pack(anchor="w",pady=12)
     for text,path in [("Hazır örneği aç","raporlar/Denetim.html"),("Rapor klasörünü aç","raporlar")]:
+        if not (ROOT/path).exists():
+            continue
         ttk.Button(box,text=text,command=lambda p=path:open_file(ROOT/p)).pack(side="left",padx=(0,6))
     root.mainloop()
 

@@ -1,10 +1,14 @@
 """TKX-Lab yerel komut satırı."""
 from argparse import ArgumentParser
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from html import escape
 import json
 from motor import run
 from kayit import audit
+from aktarim import run_transfer
+from aktarim_rapor import report
+from demo import example
 
 ROOT = Path(__file__).resolve().parent
 
@@ -36,6 +40,8 @@ def main():
     p.add_argument("--veri", type=Path, help="Saatlik ölçüm CSV")
     p.add_argument("--gecikme", type=Path, help="Aynı düzende gecikme saatleri")
     p.add_argument("--gun", type=int, default=90)
+    p.add_argument("--aktarim", action="store_true", help="Geçmiş seçimleri ileri dönemlerde sına")
+    p.add_argument("--sentetik", action="store_true", help="Tekrarlanabilir sentetik örnek kullan")
     p.add_argument("--tahmin", type=Path)
     p.add_argument("--gercek", type=Path)
     p.add_argument("--cikti", type=Path, default=ROOT / "raporlar")
@@ -44,6 +50,10 @@ def main():
         p.error("--tahmin ve --gercek birlikte, ölçüm kipinden ayrı kullanılmalı.")
     if args.gecikme and not args.veri:
         p.error("--gecikme için --veri gerekli.")
+    if args.aktarim and (args.tahmin or args.gecikme):
+        p.error("--aktarim yalnızca sabit gecikme senaryolarını destekliyor.")
+    if args.sentetik and (args.veri or args.tahmin):
+        p.error("--sentetik ayrı veri kaynağıyla kullanılamaz.")
     try:
         out = args.cikti
         out.mkdir(exist_ok=True, parents=True)
@@ -52,11 +62,20 @@ def main():
             html = evidence_html(data)
             stem = "Karar"
         else:
-            paths = [args.veri] if args.veri else [ROOT.parent/"psc"/"data"/f"{n}.csv" for n in ("ECL","ETTh2")]
-            data = [run(path, args.gun, args.gecikme) for path in paths]
-            payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("<", r"\u003c")
-            html = (ROOT/"rapor.html").read_text(encoding="utf-8").replace("__RESULTS__", payload)
-            stem = "Denetim" if not args.veri else "Ozel"
+            with TemporaryDirectory() as folder:
+                paths = [args.veri] if args.veri else [ROOT.parent/"psc"/"data"/f"{n}.csv" for n in ("ECL","ETTh2")]
+                if args.sentetik or (not args.veri and not all(x.is_file() for x in paths)):
+                    paths = [example(folder)]
+                    print("Sentetik örnek kullanılıyor.")
+                if args.aktarim:
+                    data = run_transfer(paths[0], args.gun)
+                    html = report(data)
+                    stem = "Aktarim"
+                else:
+                    data = [run(path, args.gun, args.gecikme) for path in paths]
+                    payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("<", r"\u003c")
+                    html = (ROOT/"rapor.html").read_text(encoding="utf-8").replace("__RESULTS__", payload)
+                    stem = "Denetim" if not args.veri else "Ozel"
         for suffix, content in ((".html", html), (".json", json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2))):
             dest = out / (stem + suffix)
             if dest.resolve() in {i.resolve() for i in (args.veri,args.gecikme,args.tahmin,args.gercek) if i}:

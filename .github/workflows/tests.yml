@@ -1,0 +1,27 @@
+name: TKX checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python -m pip install -r gereksinimler.txt
+      - run: python -m unittest -v
+      - run: python tkx.py --sentetik
+      - run: node test_rapor.cjs
+      - run: python tkx.py --sentetik --aktarim
+      - run: python tkx.py --tahmin ornek/tahmin.csv --gercek ornek/gercek.csv

@@ -11,7 +11,7 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 LABELS = ["Son değer", "Günlük", "Haftalık", "Haftalık medyan"]
 DELAYS = (0, 1, 3, 6, 12, 24, 48)
 HISTORY = 28 * 24

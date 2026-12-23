@@ -90,25 +90,43 @@ def evaluate(stamps, names, values, days=90):
                   channels=len(names), tests=len(periods), results={})
     for lag in LAGS:
         groups = {k: [] for k in budgets}
+        restricted = []
         for left, right in periods:
             volume = np.abs(values[left:left + 24*days]).mean(axis=0)
             past = errors(values, left, days, 0)
             late = errors(values, left, days, lag)
             frozen = {k: freeze(volume, past, late, k) for k in budgets}
+            dates = dict(train=date(left), train_end=date(left+days*24-1), start=date(right),
+                         end=date(right+days*24-1))
+            ranked = top(volume, len(volume))
+            pool = ranked[1:]
+            if pool:
+                available = np.sort(pool)
+                chosen = int(available[np.argmax((late-past)[available])])
             baseline = errors(values, right, days, 0)
             delayed = errors(values, right, days, lag)
             for k in budgets:
                 row = score(frozen[k], baseline, delayed)
-                row.update(train=date(left), train_end=date(left+days*24-1), start=date(right),
-                           end=date(right+days*24-1))
+                row.update(dates)
                 groups[k].append(row)
+            if pool:
+                benefit = (delayed - baseline) / len(names)
+                best = int(available[np.argmax(benefit[available])])
+                restricted.append(dict(**dates, excluded=ranked[0],
+                    chosen=[chosen], volume=[pool[0]], oracle=[best],
+                    gain=float(benefit[chosen]), random=float(benefit[pool].mean()),
+                    by_volume=float(benefit[pool[0]]), ceiling=float(benefit[best]),
+                    hits=int(chosen == best), old_set=[], restored=None))
         for k, rows in groups.items():
             result["results"][f"{lag}-{k}"] = dict(summary=summarize(rows), rows=rows)
+        if restricted:
+            result["results"][f"{lag}-ex"] = dict(summary=summarize(restricted), rows=restricted)
     return result
 
 
 def run_transfer(path, days=90):
     stamps, names, v = read(path)
     result = evaluate(stamps, names, v, days)
+    result["file"] = path.name
     result["sha256"] = digest(path)
     return result
